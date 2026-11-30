@@ -1,6 +1,6 @@
 {
   "$comment": "Gestionado por el harness (SyncProject v2). No editar: los ajustes del proyecto van en .claude/harness.project.json.",
-  "harnessVersion": "0.11.4",
+  "harnessVersion": "0.12.2",
   "profile": "next-payload",
   "modules": [
     "web",
@@ -62,5 +62,5 @@
   "managedFiles": {
     ".github/workflows/harness-security.yml": "b51c6956e4ac750d1c100ce3969be372dab5e37ace9ddc7f3de10e770ba80d33"
   },
-  "syncedAt": "2026-11-01T14:28:36.817Z"
+  "syncedAt": "2026-11-30T16:28:26.369Z"
 }
