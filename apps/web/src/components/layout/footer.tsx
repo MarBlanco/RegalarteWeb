@@ -265,7 +265,14 @@ export function Footer() {
           <div className="mt-6 border-t border-[#C9A24B]/25 pt-4">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
               <p className="text-xs text-[#9A8A7A] text-center sm:text-left">
-                &copy; 2026 Solística · Todos los derechos reservados
+                &copy; 2026 Solística · Todos los derechos reservados ·{' '}
+                <Link href="/terminos" className="underline-offset-2 hover:underline">
+                  Términos
+                </Link>{' '}
+                ·{' '}
+                <Link href="/privacidad" className="underline-offset-2 hover:underline">
+                  Privacidad
+                </Link>
               </p>
               <p className="text-xs text-[#9A8A7A] text-center sm:text-right">
                 Diseño y desarrollo web{' '}
