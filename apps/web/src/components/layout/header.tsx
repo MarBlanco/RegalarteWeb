@@ -113,7 +113,7 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
       style={{ transform: scrolled ? 'scale(0.82)' : 'scale(1)' }}
       aria-label="Solística - Inicio"
     >
-      <span className="logo-mark relative block h-[52px] w-[48px] transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-105 xl:h-[76px] xl:w-[70px]">
+      <span className="logo-mark relative block h-[52px] w-[48px] xl:h-[76px] xl:w-[70px]">
         <Image
           src="/assets/branding/solistica-logo.webp"
           alt=""
@@ -123,7 +123,6 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
           draggable={false}
           className="logo-mark-img select-none bg-transparent object-contain"
         />
-        <span className="logo-shine" aria-hidden="true" />
       </span>
       <span className="logo-text font-serif lg:hidden xl:inline text-[15px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[16px] xl:text-[17px]">
         Solística
