@@ -243,28 +243,10 @@
 
 /*
  * Logo del header: entrada una sola vez (barrido diagonal del isotipo + aparición del nombre).
- * El tono del isotipo sigue a la diapositiva del hero (HeroSlider pone data-hero-slide en <html>);
- * al pasar el mouse solo se intensifica el color. El brillo (`.logo-shine`) lo dispara HeroSlider en cada cambio de diapositiva. Nada se mueve; sin animaciones si la persona
+ * El isotipo conserva su color y no se mueve; el reflejo (`.logo-shine`) lo dispara HeroSlider
+ * en cada cambio de diapositiva; sin animaciones si la persona
  * pidió menos movimiento.
  */
-:root {
-  --logo-hue: 0deg;
-}
-:root[data-hero-slide='1'] { --logo-hue: 24deg; }
-:root[data-hero-slide='2'] { --logo-hue: -24deg; }
-:root[data-hero-slide='3'] { --logo-hue: 40deg; }
-:root[data-hero-slide='4'] { --logo-hue: -40deg; }
-:root[data-hero-slide='5'] { --logo-hue: 12deg; }
-
-.logo-mark-img {
-  filter: hue-rotate(var(--logo-hue));
-  transition: filter 0.9s ease;
-}
-.logo-link:hover .logo-mark-img,
-.logo-link:focus-visible .logo-mark-img {
-  filter: hue-rotate(var(--logo-hue)) saturate(1.35) brightness(1.05);
-}
-
 .logo-shine {
   position: absolute;
   inset: 0;

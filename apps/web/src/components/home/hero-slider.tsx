@@ -127,11 +127,9 @@ export function HeroSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSlideInpu
     return () => clearTimeout(id)
   }, [current, isPlaying, hasFocus, editing, slideCount])
 
-  // El logo del header cambia de tono según la diapositiva (solo color, ver `.logo-mark-img`).
-  // Además dispara el brillo del logo (`.logo-shine`) en cada cambio, salvo la carga inicial.
+  // Dispara el reflejo del logo del header (`.logo-shine`) en cada cambio, salvo la carga inicial.
   const firstSlide = useRef(true)
   useEffect(() => {
-    document.documentElement.dataset.heroSlide = String(current % 6)
     if (firstSlide.current) {
       firstSlide.current = false
     } else if (!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
@@ -144,13 +142,6 @@ export function HeroSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSlideInpu
       )
     }
   }, [current])
-  useEffect(
-    () => () => {
-      delete document.documentElement.dataset.heroSlide
-    },
-    [],
-  )
-
   const handleIndicatorClick = (index: number) => {
     setCurrent(index)
   }
