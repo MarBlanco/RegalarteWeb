@@ -155,16 +155,8 @@ describe('Payment Provider Factory', () => {
       ).rejects.toThrow('Sin permiso')
     })
 
-    it('getStatus normaliza vía backend', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue({
-          ok: true,
-          json: () => Promise.resolve({ status: 'processed' }),
-        }),
-      )
-      const result = await provider.getStatus('ORDMP1')
-      expect(result).toEqual({ status: 'approved', externalId: 'ORDMP1' })
+    it('getStatus no se simula: lanza explícito', async () => {
+      await expect(provider.getStatus('ORDMP1')).rejects.toThrow()
     })
 
     it('cancel no se simula: lanza explícito', async () => {

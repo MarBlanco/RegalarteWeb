@@ -16,10 +16,25 @@ import { canTransition, isOrderStatus } from '@/lib/orders/transitions'
  * Gestion administrativa (TICKET-014):
  *   - `read` y `update` permiten acceso a usuarios admin/staff.
  *   - El POST publico desde /api/orders (checkout) sigue funcionando
- *     porque `create` se mantiene abierto para todos.
+ *     porque crea por la Local API; la REST de Payload no crea pedidos.
  *   - `delete` permanece bloqueado: una Order nunca se borra, solo
  *     se anula cambiando `status` a cancelled.
  */
+function isStaff(user: unknown): boolean {
+  const role = (user as { role?: string } | null)?.role
+  return role === 'admin' || role === 'staff'
+}
+
+function isAdmin(user: unknown): boolean {
+  return (user as { role?: string } | null)?.role === 'admin'
+}
+
+/** Campos de dinero y de pago: solo el servidor (Local API) o un admin. */
+const SERVER_ONLY_ACCESS = {
+  create: ({ req: { user } }: { req: { user: unknown } }) => isAdmin(user),
+  update: ({ req: { user } }: { req: { user: unknown } }) => isAdmin(user),
+}
+
 export const Orders: CollectionConfig = {
   slug: 'orders',
   labels: { singular: 'Pedido', plural: 'Pedidos' },
@@ -50,7 +65,9 @@ export const Orders: CollectionConfig = {
       if (!u) return false
       return u.role === 'admin' || u.role === 'staff'
     },
-    create: () => true,
+    // El checkout crea pedidos por la Local API (`payload.create`, sin
+    // pasar por access control); la REST pública no puede crearlos.
+    create: ({ req: { user } }) => isStaff(user),
     update: ({ req: { user } }) => {
       const u = user as { role?: string } | null
       if (!u) return false
@@ -203,6 +220,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'subtotal',
+      access: SERVER_ONLY_ACCESS,
       type: 'number',
       required: true,
       min: 0,
@@ -213,6 +231,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'shipping',
+      access: SERVER_ONLY_ACCESS,
       type: 'number',
       required: true,
       defaultValue: 0,
@@ -233,6 +252,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'discount',
+      access: SERVER_ONLY_ACCESS,
       type: 'number',
       required: true,
       defaultValue: 0,
@@ -244,6 +264,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'total',
+      access: SERVER_ONLY_ACCESS,
       type: 'number',
       required: true,
       min: 0,
@@ -254,6 +275,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'paymentProvider',
+      access: SERVER_ONLY_ACCESS,
       type: 'select',
       required: false,
       label: 'Proveedor de pago',
@@ -269,6 +291,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'paymentExternalId',
+      access: SERVER_ONLY_ACCESS,
       type: 'text',
       required: false,
       index: true,

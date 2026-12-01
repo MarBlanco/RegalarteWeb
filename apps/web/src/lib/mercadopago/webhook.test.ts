@@ -6,9 +6,12 @@ import {
   verifyWebhookSignature,
   validateMpOrderForPaid,
   mapMpStatus,
+  mpOutcome,
 } from './webhook'
 
 const SECRET = 'test-secret'
+const NOW = Date.now()
+const TS = String(NOW)
 
 function sign(dataId: string, requestId: string, ts: string): string {
   const manifest = buildManifest(dataId, requestId, ts)
@@ -18,7 +21,7 @@ function sign(dataId: string, requestId: string, ts: string): string {
 
 describe('webhook signature (esquema oficial MP)', () => {
   it('firma válida pasa', () => {
-    const xSignature = sign('ORD123', 'req-1', '1704908010')
+    const xSignature = sign('ORD123', 'req-1', TS)
     expect(
       verifyWebhookSignature(
         { xSignature, xRequestId: 'req-1', dataId: 'ORD123' },
@@ -27,8 +30,32 @@ describe('webhook signature (esquema oficial MP)', () => {
     ).toBe(true)
   })
 
+  it('acepta el data.id en minúsculas (doc de MP para ids alfanuméricos)', () => {
+    const xSignature = sign('ord123', 'req-1', TS)
+    expect(
+      verifyWebhookSignature(
+        { xSignature, xRequestId: 'req-1', dataId: 'ORD123' },
+        SECRET,
+      ),
+    ).toBe(true)
+  })
+
+  it('rechaza un ts vencido (replay) y uno futuro', () => {
+    const old = String(NOW - 10 * 60 * 1000)
+    const future = String(NOW + 10 * 60 * 1000)
+    for (const ts of [old, future]) {
+      expect(
+        verifyWebhookSignature(
+          { xSignature: sign('ORD123', 'req-1', ts), xRequestId: 'req-1', dataId: 'ORD123' },
+          SECRET,
+          { nowMs: NOW },
+        ),
+      ).toBe(false)
+    }
+  })
+
   it('dataId adulterado no pasa', () => {
-    const xSignature = sign('ORD123', 'req-1', '1704908010')
+    const xSignature = sign('ORD123', 'req-1', TS)
     expect(
       verifyWebhookSignature(
         { xSignature, xRequestId: 'req-1', dataId: 'ORD999' },
@@ -38,7 +65,7 @@ describe('webhook signature (esquema oficial MP)', () => {
   })
 
   it('secret distinto no pasa', () => {
-    const xSignature = sign('ORD123', 'req-1', '1704908010')
+    const xSignature = sign('ORD123', 'req-1', TS)
     expect(
       verifyWebhookSignature(
         { xSignature, xRequestId: 'req-1', dataId: 'ORD123' },
@@ -118,7 +145,25 @@ describe('mapMpStatus', () => {
     expect(mapMpStatus('processed')).toBe('approved')
     expect(mapMpStatus('action_required')).toBe('in_process')
     expect(mapMpStatus('cancelled')).toBe('cancelled')
+    expect(mapMpStatus('canceled')).toBe('cancelled')
+    expect(mapMpStatus('expired')).toBe('cancelled')
+    expect(mapMpStatus('failed')).toBe('rejected')
+    expect(mapMpStatus('refunded')).toBe('cancelled')
     expect(mapMpStatus('created')).toBe('pending')
     expect(mapMpStatus(undefined)).toBe('pending')
+  })
+})
+
+describe('mpOutcome', () => {
+  it('clasifica estados y trata lo desconocido como abierto', () => {
+    expect(mpOutcome('processed')).toBe('paid')
+    expect(mpOutcome('failed')).toBe('rejected')
+    for (const st of ['canceled', 'cancelled', 'expired']) {
+      expect(mpOutcome(st)).toBe('cancelled')
+    }
+    expect(mpOutcome('refunded')).toBe('refunded')
+    for (const st of ['created', 'action_required', 'raro', undefined]) {
+      expect(mpOutcome(st)).toBe('open')
+    }
   })
 })

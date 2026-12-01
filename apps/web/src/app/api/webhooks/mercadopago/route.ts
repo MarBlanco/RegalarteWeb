@@ -8,6 +8,7 @@ import {
   MpError,
 } from '@/lib/mercadopago/client'
 import {
+  mpOutcome,
   validateMpOrderForPaid,
   verifyWebhookSignature,
 } from '@/lib/mercadopago/webhook'
@@ -23,6 +24,7 @@ interface OurOrder {
   orderNumber: string
   status: string
   total: number
+  paymentExternalId?: string | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -37,8 +39,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * - Solo atiende tópico `order`; lo demás se ignora con 200.
  * - Ante la notificación, consulta la Order en MP y SOLO si pasa todas
  *   las validaciones (referencia, estado processed, ARS, montos) permite
- *   pending → paid. Idempotente: pedido ya paid u otro estado → 200
- *   sin cambios. Nunca confía en el body/query para el resultado.
+ *   pending → paid. Los estados terminales de MP cierran el pedido:
+ *   failed → rejected, canceled/expired → cancelled (solo si es la orden
+ *   de MP vigente del pedido) y refunded → paid pasa a cancelled.
+ * - Las transiciones son condicionales (`where status = <esperado>`):
+ *   dos webhooks simultáneos no aplican el cambio dos veces.
+ * - Un pago acreditado sobre un pedido ya cerrado no se pierde en
+ *   silencio: queda un log estructurado (solo ids) para conciliar.
+ * - Nunca confía en el body/query para el resultado.
  */
 export async function POST(req: Request) {
   const secret = getMpWebhookSecret()
@@ -57,10 +65,8 @@ export async function POST(req: Request) {
   }
   const url = new URL(req.url)
   const bodyRec = isRecord(body) ? body : null
-  const bodyData = isRecord(bodyRec?.data) ? bodyRec.data : null
-  const dataId =
-    url.searchParams.get('data.id') ??
-    (typeof bodyData?.id === 'string' ? bodyData.id : null)
+  // La firma cubre el `data.id` del query: es el único valor confiable.
+  const dataId = url.searchParams.get('data.id')
   const type =
     url.searchParams.get('type') ??
     (typeof bodyRec?.type === 'string' ? bodyRec.type : null)
@@ -121,44 +127,76 @@ export async function POST(req: Request) {
         { headers: NO_STORE },
       )
     }
-    if (ours.status === 'paid') {
-      return NextResponse.json(
-        { ok: true, orderId: ours.id, already: true },
-        { headers: NO_STORE },
-      )
-    }
-    if (ours.status !== 'pending') {
-      return NextResponse.json(
-        { ok: true, ignored: `status-${ours.status}` },
-        { headers: NO_STORE },
-      )
-    }
 
-    const validation = validateMpOrderForPaid(mpOrder, {
-      orderNumber: ours.orderNumber,
-      total: Number(ours.total),
-    })
-    if (!validation.ok) {
-      return NextResponse.json(
-        { ok: true, ignored: validation.reason },
-        { headers: NO_STORE },
-      )
+    // Actualización condicional: solo aplica si el pedido sigue en `from`.
+    const transition = async (
+      from: string,
+      data: Record<string, unknown>,
+    ): Promise<boolean> => {
+      const res = (await payload.update({
+        collection: 'orders',
+        where: { id: { equals: ours.id }, status: { equals: from } },
+        data,
+        overrideAccess: true,
+      } as never)) as { docs?: unknown[] }
+      return Array.isArray(res?.docs) && res.docs.length > 0
     }
+    const reply = (extra: Record<string, unknown>) =>
+      NextResponse.json({ ok: true, orderId: ours.id, ...extra }, { headers: NO_STORE })
 
-    await payload.update({
-      collection: 'orders',
-      id: ours.id,
-      data: {
+    const outcome = mpOutcome(mpOrder.status)
+
+    if (outcome === 'paid') {
+      if (ours.status === 'paid') return reply({ already: true })
+      if (ours.status !== 'pending') {
+        // Dinero acreditado sobre un pedido cerrado: requiere conciliación.
+        console.warn('[mp-webhook] pago acreditado sobre pedido cerrado', {
+          orderId: ours.id,
+          orderStatus: ours.status,
+          mpOrderId: mpOrder.id,
+        })
+        return reply({ ignored: `status-${ours.status}` })
+      }
+      const validation = validateMpOrderForPaid(mpOrder, {
+        orderNumber: ours.orderNumber,
+        total: Number(ours.total),
+      })
+      if (!validation.ok) {
+        console.warn('[mp-webhook] orden de MP no válida para pagar', {
+          orderId: ours.id,
+          mpOrderId: mpOrder.id,
+          reason: validation.reason,
+        })
+        return reply({ ignored: validation.reason })
+      }
+      const changed = await transition('pending', {
         status: 'paid',
         paymentProvider: 'mercadopago',
         paymentExternalId: mpOrder.id,
-      },
-      overrideAccess: true,
-    })
-    return NextResponse.json(
-      { ok: true, orderId: ours.id },
-      { headers: NO_STORE },
-    )
+      })
+      return reply(changed ? {} : { already: true })
+    }
+
+    if (outcome === 'rejected' || outcome === 'cancelled') {
+      // Solo la orden de MP vigente cierra el pedido: una orden anterior
+      // abandonada que vence no debe anular un intento posterior.
+      if (ours.status !== 'pending' || ours.paymentExternalId !== mpOrder.id) {
+        return reply({ ignored: `status-${ours.status}` })
+      }
+      const changed = await transition('pending', {
+        status: outcome === 'rejected' ? 'rejected' : 'cancelled',
+      })
+      return reply(changed ? {} : { already: true })
+    }
+
+    if (outcome === 'refunded') {
+      if (ours.status !== 'paid') return reply({ ignored: `status-${ours.status}` })
+      const changed = await transition('paid', { status: 'cancelled' })
+      return reply(changed ? {} : { already: true })
+    }
+
+    // `open` (created, action_required o estado desconocido): sin cambios.
+    return reply({ ignored: `mp-status-${mpOrder.status ?? 'unknown'}` })
   } catch {
     return NextResponse.json(
       { error: 'No se pudo procesar la notificación' },
