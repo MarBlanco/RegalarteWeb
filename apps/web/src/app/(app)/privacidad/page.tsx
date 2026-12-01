@@ -7,13 +7,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacidad' },
 }
 
-// BORRADOR: texto base para revisión del titular y de su asesor legal antes de publicar.
-// Los datos entre [corchetes] se completan con los datos reales del negocio.
+// Texto base: conviene revisarlo con un asesor legal. Datos del titular cargados el 2026-12-01.
 const SECTIONS: LegalSection[] = [
   {
     title: 'Responsable del tratamiento',
     paragraphs: [
-      'El responsable de tus datos personales es [razón social o nombre del titular], CUIT [número], con domicilio en [domicilio], Argentina. Contacto: [correo de contacto].',
+      'El responsable de tus datos personales es Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Argentina. Contacto: solisticaoficial@gmail.com.',
     ],
   },
   {
@@ -54,7 +53,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: 'Tus derechos',
     paragraphs: [
-      'Conforme a la Ley 25.326 de Protección de Datos Personales, podés acceder, rectificar y suprimir tus datos escribiéndonos a [correo de contacto].',
+      'Conforme a la Ley 25.326 de Protección de Datos Personales, podés acceder, rectificar y suprimir tus datos escribiéndonos a solisticaoficial@gmail.com.',
       'La Agencia de Acceso a la Información Pública, en su carácter de órgano de control de la Ley 25.326, tiene la atribución de atender las denuncias y reclamos de quienes vean afectados sus derechos por incumplimiento de las normas de protección de datos personales.',
     ],
   },
@@ -70,7 +69,7 @@ export default function PrivacidadPage() {
   return (
     <LegalPage
       title="Política de privacidad"
-      updated="[fecha de publicación]"
+      updated="1 de diciembre de 2026"
       intro="Te explicamos qué datos personales tratamos cuando usás la tienda y cómo cuidarlos."
       sections={SECTIONS}
     />
