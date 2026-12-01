@@ -1,4 +1,8 @@
 import type { CollectionConfig } from 'payload'
+import {
+  protectAdminChange,
+  protectAdminDelete,
+} from '@/lib/users/admin-protection'
 
 /**
  * TICKET-015 — Gestión de Clientes (administración).
@@ -100,6 +104,11 @@ export const Users: CollectionConfig = {
       if (!u) return false
       return u.role === 'admin'
     },
+  },
+  hooks: {
+    // Cuentas admin protegidas: ver lib/users/admin-protection.ts.
+    beforeChange: [protectAdminChange],
+    beforeDelete: [protectAdminDelete],
   },
   fields: [
     {
