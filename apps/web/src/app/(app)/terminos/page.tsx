@@ -7,14 +7,13 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terminos' },
 }
 
-// BORRADOR: texto base para revisión del titular y de su asesor legal antes de publicar.
-// Los datos entre [corchetes] se completan con los datos reales del negocio.
+// Texto base: conviene revisarlo con un asesor legal. Datos del titular cargados el 2026-12-01.
 const SECTIONS: LegalSection[] = [
   {
     title: 'Quiénes somos',
     paragraphs: [
-      'Este sitio es operado por [razón social o nombre del titular], CUIT [número], con domicilio en [domicilio], Argentina, bajo la marca Solística / REGALARTE.',
-      'Para consultas podés escribirnos a [correo de contacto] o por los canales indicados en la sección Ayuda.',
+      'Este sitio es operado por Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Argentina, bajo la marca Solística / REGALARTE.',
+      'Para consultas podés escribirnos a solisticaoficial@gmail.com o por los canales indicados en la sección Ayuda.',
     ],
   },
   {
@@ -41,14 +40,14 @@ const SECTIONS: LegalSection[] = [
   {
     title: 'Envíos y retiro',
     paragraphs: [
-      'Realizamos envíos a todo el país a través de [empresa de transporte]. El costo y el plazo estimado se informan al finalizar la compra y pueden variar según el destino.',
-      'También ofrecemos retiro en [punto de retiro], que no tiene costo.',
+      'Realizamos envíos a todo el país a través de Correo Argentino, Vía Cargo o coordinando directamente con el vendedor. El costo y el plazo estimado se informan al finalizar la compra y pueden variar según el destino.',
+      'También ofrecemos retiro en nuestro local, sin costo; coordiná día y horario con nosotros.',
     ],
   },
   {
     title: 'Cambios, devoluciones y arrepentimiento',
     paragraphs: [
-      'Si recibís un producto con fallas o distinto del pedido, escribinos dentro de los [10] días corridos de recibirlo, con tu número de pedido y fotos, y coordinamos el cambio o el reintegro.',
+      'Si recibís un producto con fallas o distinto del pedido, contactanos cuanto antes con tu número de pedido y fotos, por correo o al 11 5858-2146, y vemos cada caso en particular para coordinar el cambio o el reintegro.',
       'Conforme a la Ley 24.240 de Defensa del Consumidor, tenés derecho a revocar la compra dentro de los diez (10) días corridos desde que recibís el producto o se celebra el contrato, lo último que ocurra, sin costo y siempre que el producto esté sin uso y en su empaque original. Podés ejercerlo escribiéndonos por los canales de contacto.',
     ],
   },
@@ -77,7 +76,7 @@ export default function TerminosPage() {
   return (
     <LegalPage
       title="Términos y condiciones"
-      updated="[fecha de publicación]"
+      updated="1 de diciembre de 2026"
       intro="Estas son las condiciones que rigen el uso de la tienda y las compras realizadas en ella."
       sections={SECTIONS}
     />
