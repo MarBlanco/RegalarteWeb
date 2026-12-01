@@ -40,6 +40,15 @@ export async function verifyStaff(
     } catch {
       user = null
     }
+    if (!user) {
+      // JWT vencido (dura 2 h) o inválido: no es falta de permisos del rol.
+      return {
+        error: NextResponse.json(
+          { error: 'Sesión vencida. Cerrá sesión y volvé a ingresar.' },
+          { status: 403 },
+        ),
+      }
+    }
     if (!canEditHomeContent(user as { role?: string } | null)) {
       return {
         error: NextResponse.json({ error: 'Sin permiso' }, { status: 403 }),
