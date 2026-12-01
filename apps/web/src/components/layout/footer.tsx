@@ -2,17 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { NewsletterForm } from '@/components/layout/newsletter-form'
 import { useAyudaSections, useSocialLinks } from '@/lib/site-content-client'
-
-// Arrow Right Icon for Newsletter
-const ArrowRightIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 5 19" />
-  </svg>
-)
 
 // Link a /ayuda#sección. Si ya estamos en /ayuda, evita la navegación
 // silenciosa del router (pushState no dispara hashchange) y actualiza el
@@ -132,30 +123,7 @@ export function Footer() {
             <p className="mt-2 text-sm sm:text-base text-[#7A6A5D] font-normal">
               Recibí novedades, nuevos aromas y lanzamientos exclusivos.
             </p>
-            <form
-              className="mt-5 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-              onSubmit={(e) => e.preventDefault()}
-            >
-              <div className="flex-1">
-                <label htmlFor="newsletter-email" className="sr-only">
-                  Tu email
-                </label>
-                <Input
-                  id="newsletter-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Ingresá tu email"
-                  className="h-11 rounded-lg border bg-background px-4 text-sm"
-                />
-              </div>
-              <Button
-                type="submit"
-                aria-label="Suscribirse"
-                className="h-11 px-7 bg-[#B85C33] text-white font-medium text-sm whitespace-nowrap hover:bg-[#9E4E2B]"
-              >
-                <ArrowRightIcon className="w-4 h-4" />
-              </Button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
       </section>
