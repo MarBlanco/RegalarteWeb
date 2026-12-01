@@ -31,6 +31,7 @@ const nextConfig = {
     // Next solo optimiza rutas locales con query string si se declara acá.
     localPatterns: [
       { pathname: '/api/media/file/**' },
+      { pathname: '/api/product-images/file/**' },
       { pathname: '/**', search: '' },
     ],
     formats: ['image/avif', 'image/webp'],
