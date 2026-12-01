@@ -9,16 +9,9 @@
  *   - mock (default)
  *   - mercadopago
  *
- * TODO(TICKET-009): cuando el backend de MP esté configurado
- * (Access Token + webhook), bastará con cambiar la configuración a
- * `NEXT_PUBLIC_PAYMENT_PROVIDER=mercadopago` para utilizar
- * `MercadoPagoProvider` (Checkout Pro real vía backend propio).
- *
- * Restricciones actuales:
- *   - Sin fetch.
- *   - Sin SDK externo.
- *   - Sin window.location / router.push.
- *   - Sin dependencias adicionales.
+ * Con `NEXT_PUBLIC_PAYMENT_PROVIDER=mercadopago` se usa
+ * `MercadoPagoProvider` (Checkout Pro vía backend propio); requiere
+ * Access Token y secreto de webhook en el servidor.
  */
 
 import { MercadoPagoProvider } from './mercadopago-provider'

@@ -4,8 +4,10 @@ import config from '@payload-config'
 import {
   createMpOrder,
   getMpAccessToken,
+  getMpOrder,
   MpError,
 } from '@/lib/mercadopago/client'
+import { mpOutcome } from '@/lib/mercadopago/webhook'
 import {
   buildMpCreatePayload,
 } from '@/lib/mercadopago/orders'
@@ -22,6 +24,8 @@ interface InitiateOrder {
   orderNumber: string
   status: string
   total: number
+  paymentProvider?: string | null
+  paymentExternalId?: string | null
   customer?: { email?: unknown; firstName?: unknown; lastName?: unknown } | null
   items?: Array<{ name?: unknown; quantity?: unknown; unitPrice?: unknown }> | null
 }
@@ -35,8 +39,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *
  * Body: { orderId, email }. El email debe coincidir con el customer del
  * pedido (prueba de pertenencia para checkout invitado). Crea una Order
- * de MP por intento (X-Idempotency-Key único), persiste provider + ID
- * externo real y devuelve SOLO el checkout_url al browser.
+ * de MP por intento lógico y devuelve SOLO el checkout_url al browser.
+ *
+ * Idempotencia: la X-Idempotency-Key es determinista (pedido + ID de la
+ * orden de MP anterior): un reintento HTTP o un doble clic reutilizan la
+ * misma clave y MP devuelve la misma orden. Si el pedido ya tiene una
+ * orden de MP vigente se reutiliza su checkout_url; solo se abre un
+ * intento nuevo cuando la anterior terminó sin pagarse.
  */
 export async function POST(req: Request) {
   let body: unknown
@@ -67,7 +76,11 @@ export async function POST(req: Request) {
   }
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
   const signSecret = process.env.PAYLOAD_SECRET
-  if (!appUrl || !signSecret) {
+  if (
+    !appUrl ||
+    !signSecret ||
+    (process.env.NODE_ENV === 'production' && !appUrl.startsWith('https://'))
+  ) {
     return NextResponse.json(
       { error: 'Pagos no configurados. Intentá de nuevo en unos minutos.' },
       { status: 503, headers: NO_STORE },
@@ -136,9 +149,44 @@ export async function POST(req: Request) {
       )
     }
 
-    const idempotencyKey = `rg-${found.id}-${Date.now().toString(36)}${Math.floor(
-      Math.random() * 1e6,
-    ).toString(36)}`
+    const prevExternalId =
+      found.paymentProvider === 'mercadopago' &&
+      typeof found.paymentExternalId === 'string' &&
+      found.paymentExternalId
+        ? found.paymentExternalId
+        : null
+
+    if (prevExternalId) {
+      let prev
+      try {
+        prev = await getMpOrder(prevExternalId, { token })
+      } catch (err) {
+        if (!(err instanceof MpError && err.status === 404)) {
+          return NextResponse.json(
+            { error: 'No se pudo iniciar el pago. Intentá de nuevo.' },
+            { status: 502, headers: NO_STORE },
+          )
+        }
+        prev = null
+      }
+      if (prev) {
+        const outcome = mpOutcome(prev.status)
+        if (outcome === 'paid') {
+          return NextResponse.json(
+            { error: 'El pedido ya fue procesado' },
+            { status: 409, headers: NO_STORE },
+          )
+        }
+        if (outcome === 'open' && prev.checkout_url) {
+          return NextResponse.json(
+            { checkoutUrl: prev.checkout_url, externalId: prev.id },
+            { headers: NO_STORE },
+          )
+        }
+      }
+    }
+
+    const idempotencyKey = `rg-${found.id}-${prevExternalId ?? '0'}`
     let created: { id: string; checkoutUrl: string }
     try {
       created = await createMpOrder(mpPayload, { token, idempotencyKey })

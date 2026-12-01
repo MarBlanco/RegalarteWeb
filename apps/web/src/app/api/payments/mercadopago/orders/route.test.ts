@@ -130,7 +130,7 @@ describe('POST initiate — creación real', () => {
     // Payload enviado a MP con referencia e idempotencia.
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://api.mercadopago.com/v1/orders')
-    expect(init.headers['X-Idempotency-Key']).toMatch(/^rg-10-/)
+    expect(init.headers['X-Idempotency-Key']).toBe('rg-10-0')
     const sent = JSON.parse(init.body)
     expect(sent.external_reference).toBe('RG-2026-AAAAAA')
     expect(sent.total_amount).toBe('47900')
@@ -160,6 +160,94 @@ describe('POST initiate — creación real', () => {
     const res = await POST(post({ orderId: 10, email: 'a@b.com' }))
     expect(res.status).toBe(502)
     expect(db.update).not.toHaveBeenCalled()
+    restoreEnv()
+  })
+})
+
+describe('POST initiate — idempotencia y reintentos', () => {
+  const WITH_PREV = {
+    ...PENDING_ORDER,
+    paymentProvider: 'mercadopago',
+    paymentExternalId: 'ORDOLD',
+  }
+
+  function mpGet(order: Record<string, unknown>) {
+    return vi
+      .fn()
+      .mockResolvedValueOnce({ status: 200, json: () => Promise.resolve(order) })
+      .mockResolvedValue({
+        status: 201,
+        json: () =>
+          Promise.resolve({ id: 'ORDNEW', checkout_url: 'https://mp.test/c/2' }),
+      })
+  }
+
+  it('doble clic: dos requests usan la misma clave de idempotencia', async () => {
+    setEnv()
+    vi.mocked(getPayload).mockResolvedValue(mockPayloadDb(PENDING_ORDER) as never)
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 201,
+      json: () => Promise.resolve({ id: 'ORDMP1', checkout_url: 'https://mp.test/c/1' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await POST(post({ orderId: 10, email: 'a@b.com' }))
+    await POST(post({ orderId: 10, email: 'a@b.com' }))
+    const keys = fetchMock.mock.calls.map((c) => c[1].headers['X-Idempotency-Key'])
+    expect(keys[0]).toBe(keys[1])
+    restoreEnv()
+  })
+
+  it('reutiliza la orden de MP vigente sin crear otra', async () => {
+    setEnv()
+    vi.mocked(getPayload).mockResolvedValue(mockPayloadDb(WITH_PREV) as never)
+    const fetchMock = mpGet({
+      id: 'ORDOLD',
+      status: 'created',
+      checkout_url: 'https://mp.test/c/old',
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await POST(post({ orderId: 10, email: 'a@b.com' }))
+    expect(await res.json()).toEqual({
+      checkoutUrl: 'https://mp.test/c/old',
+      externalId: 'ORDOLD',
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    restoreEnv()
+  })
+
+  it('orden anterior vencida → intento nuevo con otra clave', async () => {
+    setEnv()
+    vi.mocked(getPayload).mockResolvedValue(mockPayloadDb(WITH_PREV) as never)
+    const fetchMock = mpGet({ id: 'ORDOLD', status: 'expired' })
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await POST(post({ orderId: 10, email: 'a@b.com' }))
+    expect(res.status).toBe(200)
+    expect(fetchMock.mock.calls[1][1].headers['X-Idempotency-Key']).toBe(
+      'rg-10-ORDOLD',
+    )
+    restoreEnv()
+  })
+
+  it('orden anterior ya pagada en MP → 409, no se cobra dos veces', async () => {
+    setEnv()
+    vi.mocked(getPayload).mockResolvedValue(mockPayloadDb(WITH_PREV) as never)
+    vi.stubGlobal('fetch', mpGet({ id: 'ORDOLD', status: 'processed' }))
+    const res = await POST(post({ orderId: 10, email: 'a@b.com' }))
+    expect(res.status).toBe(409)
+    restoreEnv()
+  })
+
+  it('MP caído al consultar la anterior → 502, sin crear otra', async () => {
+    setEnv()
+    vi.mocked(getPayload).mockResolvedValue(mockPayloadDb(WITH_PREV) as never)
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 500,
+      json: () => Promise.resolve({}),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await POST(post({ orderId: 10, email: 'a@b.com' }))
+    expect(res.status).toBe(502)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
     restoreEnv()
   })
 })

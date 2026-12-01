@@ -39,21 +39,72 @@ export function buildManifest(
   return `id:${dataId};request-id:${xRequestId};ts:${ts};`
 }
 
-/** true solo si la firma HMAC coincide exactamente. */
+/** Tolerancia máxima entre el `ts` firmado y la hora actual (anti-replay). */
+export const WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000
+
+function hmacMatches(manifest: string, v1: string, secret: string): boolean {
+  const expected = createHmac('sha256', secret).update(manifest).digest('hex')
+  const a = Buffer.from(expected, 'utf8')
+  const b = Buffer.from(v1, 'utf8')
+  if (a.length !== b.length) return false
+  return timingSafeEqual(a, b)
+}
+
+/** `ts` de MP: milisegundos (o segundos en esquemas viejos). */
+function tsToMs(ts: string): number | null {
+  const n = Number(ts)
+  if (!Number.isFinite(n) || n <= 0) return null
+  return n < 1e11 ? n * 1000 : n
+}
+
+/**
+ * true solo si la firma HMAC coincide y el `ts` está dentro de la
+ * ventana de tolerancia. La documentación de MP pide firmar el `data.id`
+ * en minúsculas cuando es alfanumérico: se aceptan ambas formas.
+ */
 export function verifyWebhookSignature(
   parts: Pick<WebhookParts, 'xSignature' | 'xRequestId' | 'dataId'>,
   secret: string,
+  opts: { nowMs?: number; toleranceMs?: number } = {},
 ): boolean {
   if (!secret) return false
   const parsed = parseSignature(parts.xSignature)
   if (!parsed || !parts.xRequestId || !parts.dataId) return false
-  const expected = createHmac('sha256', secret)
-    .update(buildManifest(parts.dataId, parts.xRequestId, parsed.ts))
-    .digest('hex')
-  const a = Buffer.from(expected, 'utf8')
-  const b = Buffer.from(parsed.v1, 'utf8')
-  if (a.length !== b.length) return false
-  return timingSafeEqual(a, b)
+  const tsMs = tsToMs(parsed.ts)
+  if (tsMs === null) return false
+  const now = opts.nowMs ?? Date.now()
+  const tolerance = opts.toleranceMs ?? WEBHOOK_TOLERANCE_MS
+  if (Math.abs(now - tsMs) > tolerance) return false
+  const candidates = new Set([parts.dataId, parts.dataId.toLowerCase()])
+  for (const id of candidates) {
+    if (hmacMatches(buildManifest(id, parts.xRequestId, parsed.ts), parsed.v1, secret)) {
+      return true
+    }
+  }
+  return false
+}
+
+export type MpOutcome = 'paid' | 'rejected' | 'cancelled' | 'refunded' | 'open'
+
+/**
+ * Resultado de negocio de una Order de MP. Estados desconocidos son
+ * `open`: nunca aprueban ni cierran un pedido por sí solos.
+ */
+export function mpOutcome(status: string | undefined): MpOutcome {
+  switch (status) {
+    case 'processed':
+      return 'paid'
+    case 'failed':
+      return 'rejected'
+    case 'canceled':
+    case 'cancelled':
+    case 'expired':
+      return 'cancelled'
+    case 'refunded':
+      return 'refunded'
+    default:
+      return 'open'
+  }
 }
 
 export interface PaidValidation {

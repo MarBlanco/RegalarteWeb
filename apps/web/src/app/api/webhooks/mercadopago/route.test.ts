@@ -30,7 +30,7 @@ function restoreEnv() {
   }
 }
 
-function signHeaders(dataId: string, requestId = 'req-1', ts = '1704908010') {
+function signHeaders(dataId: string, requestId = 'req-1', ts = String(Date.now())) {
   const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`
   const v1 = createHmac('sha256', SECRET).update(manifest).digest('hex')
   return {
@@ -76,7 +76,7 @@ const OUR_PENDING = {
 function mockPayloadDb(ours: unknown) {
   return {
     find: vi.fn().mockResolvedValue({ docs: ours ? [ours] : [] }),
-    update: vi.fn().mockResolvedValue({ id: 10 }),
+    update: vi.fn().mockResolvedValue({ docs: [{ id: 10 }] }),
   }
 }
 
@@ -87,6 +87,16 @@ beforeEach(() => {
 })
 
 describe('webhook — firma y tópico', () => {
+  it('ts vencido (replay de un webhook capturado) → 401', async () => {
+    setEnv()
+    const old = String(Date.now() - 10 * 60 * 1000)
+    const res = await POST(
+      webhookRequest('ORDMP1', 'order', signHeaders('ORDMP1', 'req-1', old)),
+    )
+    expect(res.status).toBe(401)
+    restoreEnv()
+  })
+
   it('firma inválida → 401', async () => {
     setEnv()
     const res = await POST(
@@ -125,7 +135,7 @@ describe('webhook — pase a paid', () => {
     expect(db.update).toHaveBeenCalledWith(
       expect.objectContaining({
         collection: 'orders',
-        id: 10,
+        where: { id: { equals: 10 }, status: { equals: 'pending' } },
         data: {
           status: 'paid',
           paymentProvider: 'mercadopago',
@@ -181,6 +191,107 @@ describe('webhook — pase a paid', () => {
         json: () => Promise.resolve(MP_PAID),
       }),
     )
+    const res = await POST(webhookRequest('ORDMP1', 'order'))
+    expect(res.status).toBe(200)
+    expect(db.update).not.toHaveBeenCalled()
+    restoreEnv()
+  })
+})
+
+function stubMp(order: Record<string, unknown>) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({ status: 200, json: () => Promise.resolve(order) }),
+  )
+}
+
+describe('webhook — estados terminales', () => {
+  it('failed sobre la orden de MP vigente → rejected', async () => {
+    setEnv()
+    const db = mockPayloadDb({ ...OUR_PENDING, paymentExternalId: 'ORDMP1' })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp({ ...MP_PAID, status: 'failed' })
+    const res = await POST(webhookRequest('ORDMP1', 'order'))
+    expect(res.status).toBe(200)
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { equals: 10 }, status: { equals: 'pending' } },
+        data: { status: 'rejected' },
+      }),
+    )
+    restoreEnv()
+  })
+
+  it('expired vigente → cancelled', async () => {
+    setEnv()
+    const db = mockPayloadDb({ ...OUR_PENDING, paymentExternalId: 'ORDMP1' })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp({ ...MP_PAID, status: 'expired' })
+    await POST(webhookRequest('ORDMP1', 'order'))
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: 'cancelled' } }),
+    )
+    restoreEnv()
+  })
+
+  it('expired de una orden de MP anterior no anula el intento nuevo', async () => {
+    setEnv()
+    const db = mockPayloadDb({ ...OUR_PENDING, paymentExternalId: 'ORDMP2' })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp({ ...MP_PAID, status: 'expired' })
+    const res = await POST(webhookRequest('ORDMP1', 'order'))
+    expect(res.status).toBe(200)
+    expect(db.update).not.toHaveBeenCalled()
+    restoreEnv()
+  })
+
+  it('refunded sobre pedido paid → cancelled', async () => {
+    setEnv()
+    const db = mockPayloadDb({ ...OUR_PENDING, status: 'paid' })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp({ ...MP_PAID, status: 'refunded' })
+    await POST(webhookRequest('ORDMP1', 'order'))
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { equals: 10 }, status: { equals: 'paid' } },
+        data: { status: 'cancelled' },
+      }),
+    )
+    restoreEnv()
+  })
+
+  it('un estado terminal no retrocede: rejected no vuelve a paid', async () => {
+    setEnv()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const db = mockPayloadDb({ ...OUR_PENDING, status: 'rejected' })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp(MP_PAID)
+    const res = await POST(webhookRequest('ORDMP1', 'order'))
+    expect(res.status).toBe(200)
+    expect(db.update).not.toHaveBeenCalled()
+    // Pago acreditado sobre pedido cerrado: queda registrado para conciliar.
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
+    restoreEnv()
+  })
+
+  it('webhook duplicado simultáneo: la segunda actualización no cambia nada', async () => {
+    setEnv()
+    const db = mockPayloadDb(OUR_PENDING)
+    db.update.mockResolvedValue({ docs: [] })
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp(MP_PAID)
+    const res = await POST(webhookRequest('ORDMP1', 'order'))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ already: true })
+    restoreEnv()
+  })
+
+  it('estado desconocido de MP no cambia el pedido', async () => {
+    setEnv()
+    const db = mockPayloadDb(OUR_PENDING)
+    vi.mocked(getPayload).mockResolvedValue(db as never)
+    stubMp({ ...MP_PAID, status: 'estado_nuevo' })
     const res = await POST(webhookRequest('ORDMP1', 'order'))
     expect(res.status).toBe(200)
     expect(db.update).not.toHaveBeenCalled()

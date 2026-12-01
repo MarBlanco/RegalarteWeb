@@ -60,7 +60,12 @@ export function mapMpStatus(
     case 'action_required':
       return 'in_process'
     case 'cancelled':
+    case 'canceled':
+    case 'expired':
+    case 'refunded':
       return 'cancelled'
+    case 'failed':
+      return 'rejected'
     case 'created':
     default:
       return 'pending'
@@ -108,7 +113,9 @@ export function buildMpCreatePayload(input: BuildMpOrderInput): MpCreatePayload 
     if (!l.name.trim() || !Number.isInteger(l.quantity) || l.quantity <= 0) {
       throw new MpOrderBuildError('Línea inválida')
     }
-    return { name: l.name.trim(), quantity: l.quantity, base: toCents(l.unitPrice) * l.quantity }
+    const unitCents = toCents(l.unitPrice)
+    if (unitCents <= 0) throw new MpOrderBuildError('Precio de línea inválido')
+    return { name: l.name.trim(), quantity: l.quantity, base: unitCents * l.quantity }
   })
   if (lines.length === 0) throw new MpOrderBuildError('Sin líneas')
   const subtotalCents = lines.reduce((acc, l) => acc + l.base, 0)
@@ -156,7 +163,8 @@ export function buildMpCreatePayload(input: BuildMpOrderInput): MpCreatePayload 
 
   return {
     type: 'online',
-    total_amount: formatMpAmount(totalCents),    external_reference: input.orderNumber,
+    total_amount: formatMpAmount(totalCents),
+    external_reference: input.orderNumber,
     processing_mode: 'manual',
     capture_mode: 'automatic_async',
     expiration_time: input.expirationTime ?? 'P3D',
