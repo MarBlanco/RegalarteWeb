@@ -109,7 +109,7 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
   return (
     <Link
       href="/"
-      className="logo-link group flex shrink-0 origin-left items-center gap-3 transition-transform duration-300 ease-out md:gap-3.5"
+      className="logo-link group flex shrink-0 origin-left items-center gap-2 transition-transform duration-300 ease-out md:gap-[9px]"
       style={{ transform: scrolled ? 'scale(0.82)' : 'scale(1)' }}
       aria-label="Solística - Inicio"
     >
