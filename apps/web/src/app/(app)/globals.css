@@ -242,20 +242,27 @@
 }
 
 /*
- * Logo del header: entrada una sola vez (barrido diagonal del isotipo + aparición del nombre)
- * y brillo al pasar el mouse. El brillo usa el propio logo como máscara, así no se sale de la forma.
- * Sin animaciones si la persona pidió menos movimiento.
+ * Logo del header: entrada una sola vez (barrido diagonal del isotipo + aparición del nombre).
+ * El tono del isotipo sigue a la diapositiva del hero (HeroSlider pone data-hero-slide en <html>);
+ * al pasar el mouse solo se intensifica el color. Nada se mueve; sin animaciones si la persona
+ * pidió menos movimiento.
  */
-.logo-shine {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
-  background-size: 250% 100%;
-  background-position: 120% 0;
-  -webkit-mask: url('/assets/branding/solistica-logo.webp') center / contain no-repeat;
-  mask: url('/assets/branding/solistica-logo.webp') center / contain no-repeat;
+:root {
+  --logo-hue: 0deg;
+}
+:root[data-hero-slide='1'] { --logo-hue: 24deg; }
+:root[data-hero-slide='2'] { --logo-hue: -24deg; }
+:root[data-hero-slide='3'] { --logo-hue: 40deg; }
+:root[data-hero-slide='4'] { --logo-hue: -40deg; }
+:root[data-hero-slide='5'] { --logo-hue: 12deg; }
+
+.logo-mark-img {
+  filter: hue-rotate(var(--logo-hue));
+  transition: filter 0.9s ease;
+}
+.logo-link:hover .logo-mark-img,
+.logo-link:focus-visible .logo-mark-img {
+  filter: hue-rotate(var(--logo-hue)) saturate(1.35) brightness(1.05);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -268,10 +275,6 @@
   }
   .logo-text {
     animation: logo-text-in 0.8s ease-out 0.55s both;
-  }
-  .logo-link:hover .logo-shine,
-  .logo-link:focus-visible .logo-shine {
-    animation: logo-shine 0.9s ease-out;
   }
 }
 
@@ -296,16 +299,5 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes logo-shine {
-  0% {
-    opacity: 1;
-    background-position: 120% 0;
-  }
-  100% {
-    opacity: 1;
-    background-position: -20% 0;
   }
 }

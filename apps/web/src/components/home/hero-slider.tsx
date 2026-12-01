@@ -127,6 +127,14 @@ export function HeroSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSlideInpu
     return () => clearTimeout(id)
   }, [current, isPlaying, hasFocus, editing, slideCount])
 
+  // El logo del header cambia de tono según la diapositiva (solo color, ver `.logo-mark-img`).
+  useEffect(() => {
+    document.documentElement.dataset.heroSlide = String(current % 6)
+    return () => {
+      delete document.documentElement.dataset.heroSlide
+    }
+  }, [current])
+
   const handleIndicatorClick = (index: number) => {
     setCurrent(index)
   }
