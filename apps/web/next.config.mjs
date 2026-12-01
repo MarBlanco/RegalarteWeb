@@ -27,6 +27,12 @@ const nextConfig = {
         hostname: '127.0.0.1',
       },
     ],
+    // Las imágenes subidas se sirven en /api/media/file/<archivo>?prefix=media:
+    // Next solo optimiza rutas locales con query string si se declara acá.
+    localPatterns: [
+      { pathname: '/api/media/file/**' },
+      { pathname: '/**', search: '' },
+    ],
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
