@@ -134,8 +134,8 @@ export function HeroSlider({ slides = DEFAULT_SLIDES }: { slides?: HeroSlideInpu
     document.documentElement.dataset.heroSlide = String(current % 6)
     if (firstSlide.current) {
       firstSlide.current = false
-    } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelector<HTMLElement>('.logo-shine')?.animate(
+    } else if (!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+      document.querySelector<HTMLElement>('.logo-shine')?.animate?.(
         [
           { opacity: 1, backgroundPosition: '120% 0' },
           { opacity: 1, backgroundPosition: '-20% 0' },
