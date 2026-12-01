@@ -125,7 +125,7 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
         />
         <span className="logo-shine" aria-hidden="true" />
       </span>
-      <span className="logo-text font-serif lg:hidden xl:inline text-[17px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[18px] xl:text-[19px]">
+      <span className="logo-text font-serif lg:hidden xl:relative xl:-top-[3.75px] xl:inline text-[17px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[18px] xl:text-[19px]">
         Solística
       </span>
     </Link>
