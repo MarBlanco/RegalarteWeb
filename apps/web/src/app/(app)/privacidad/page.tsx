@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: 'Responsable del tratamiento',
     paragraphs: [
-      'El responsable de tus datos personales es Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Argentina. Contacto: solisticaoficial@gmail.com.',
+      'El responsable de tus datos personales es Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Colón, Entre Ríos, Argentina. Contacto: solisticaoficial@gmail.com.',
     ],
   },
   {

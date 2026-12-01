@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: 'Quiénes somos',
     paragraphs: [
-      'Este sitio es operado por Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Argentina, bajo la marca Solística / REGALARTE.',
+      'Este sitio es operado por Leonor Soledad Barrios Cepeda, CUIT 27-27259187-9, con domicilio en Lugones 5, Colón, Entre Ríos, Argentina, bajo la marca Solística / REGALARTE.',
       'Para consultas podés escribirnos a solisticaoficial@gmail.com o por los canales indicados en la sección Ayuda.',
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Envíos y retiro',
     paragraphs: [
       'Realizamos envíos a todo el país a través de Correo Argentino, Vía Cargo o coordinando directamente con el vendedor. El costo y el plazo estimado se informan al finalizar la compra y pueden variar según el destino.',
-      'También ofrecemos retiro en nuestro local, sin costo; coordiná día y horario con nosotros.',
+      'También ofrecemos retiro en nuestro local (12 de Abril 287, Shopping Colón, Colón, Entre Ríos), sin costo; coordiná día y horario con nosotros.',
     ],
   },
   {
