@@ -86,7 +86,7 @@ function HeaderIcons() {
 }
 
 /**
- * Logo destacado: isotipo + nombre + eslogan. Tamaño grande arriba de todo y se
+ * Logo destacado: isotipo grande + nombre. Tamaño grande arriba de todo y se
  * achica con `transform` al scrollear (no cambia el alto del header, así no hay
  * saltos de contenido). Las animaciones viven en globals.css (`.logo-*`).
  */
@@ -113,33 +113,20 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
       style={{ transform: scrolled ? 'scale(0.82)' : 'scale(1)' }}
       aria-label="Solística - Inicio"
     >
-      <span className="logo-mark relative block h-[52px] w-[48px] transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-105 xl:h-[62px] xl:w-[57px]">
+      <span className="logo-mark relative block h-[52px] w-[48px] transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-105 xl:h-[76px] xl:w-[70px]">
         <Image
           src="/assets/branding/solistica-logo.webp"
           alt=""
           fill
           priority
-          sizes="57px"
+          sizes="70px"
           draggable={false}
           className="logo-mark-img select-none bg-transparent object-contain"
         />
         <span className="logo-shine" aria-hidden="true" />
       </span>
-      <span className="logo-text flex flex-col">
-        <span className="font-serif text-[17px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[18px] xl:text-[22px]">
-          Solística
-        </span>
-        <span
-          className={`hidden xl:grid ${
-            scrolled ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
-          } transition-[grid-template-rows,opacity] duration-300`}
-        >
-          <span className="overflow-hidden">
-            <span className="mt-1.5 block whitespace-nowrap text-[9px] font-medium uppercase leading-none tracking-[0.2em] text-[#6B5646]">
-              Rituales para el bienestar cotidiano
-            </span>
-          </span>
-        </span>
+      <span className="logo-text font-serif lg:hidden xl:inline text-[15px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[16px] xl:text-[17px]">
+        Solística
       </span>
     </Link>
   )
@@ -168,7 +155,7 @@ export function Header() {
 
       {/* Header principal */}
       <header className="sticky top-0 z-50 w-full border-b border-[#E5DDD1] bg-[#FBF7F1]/95 backdrop-blur-sm supports-backdrop-filter:bg-[#FBF7F1]/80">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 md:h-[88px] md:px-6">
+        <div className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-4 px-4 md:h-[88px] md:px-8 xl:px-12">
           <HeaderLogo scrolled={scrolled} />
 
           <Suspense fallback={<HeaderNavDesktopFallback />}>
