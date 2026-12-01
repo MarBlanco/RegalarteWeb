@@ -244,7 +244,7 @@
 /*
  * Logo del header: entrada una sola vez (barrido diagonal del isotipo + aparición del nombre).
  * El tono del isotipo sigue a la diapositiva del hero (HeroSlider pone data-hero-slide en <html>);
- * al pasar el mouse solo se intensifica el color. Nada se mueve; sin animaciones si la persona
+ * al pasar el mouse solo se intensifica el color. El brillo (`.logo-shine`) lo dispara HeroSlider en cada cambio de diapositiva. Nada se mueve; sin animaciones si la persona
  * pidió menos movimiento.
  */
 :root {
@@ -263,6 +263,18 @@
 .logo-link:hover .logo-mark-img,
 .logo-link:focus-visible .logo-mark-img {
   filter: hue-rotate(var(--logo-hue)) saturate(1.35) brightness(1.05);
+}
+
+.logo-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  -webkit-mask: url('/assets/branding/solistica-logo.webp') center / contain no-repeat;
+  mask: url('/assets/branding/solistica-logo.webp') center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {

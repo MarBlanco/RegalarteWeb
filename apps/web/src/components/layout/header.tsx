@@ -113,18 +113,19 @@ function HeaderLogo({ scrolled }: { scrolled: boolean }) {
       style={{ transform: scrolled ? 'scale(0.82)' : 'scale(1)' }}
       aria-label="Solística - Inicio"
     >
-      <span className="logo-mark relative block h-[52px] w-[48px] xl:h-[76px] xl:w-[70px]">
+      <span className="logo-mark relative block h-[60px] w-[55px] xl:h-[87px] xl:w-[80px]">
         <Image
           src="/assets/branding/solistica-logo.webp"
           alt=""
           fill
           priority
-          sizes="70px"
+          sizes="80px"
           draggable={false}
           className="logo-mark-img select-none bg-transparent object-contain"
         />
+        <span className="logo-shine" aria-hidden="true" />
       </span>
-      <span className="logo-text font-serif lg:hidden xl:inline text-[15px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[16px] xl:text-[17px]">
+      <span className="logo-text font-serif lg:hidden xl:inline text-[17px] font-medium uppercase leading-none tracking-[0.24em] text-[#38271D] md:text-[18px] xl:text-[19px]">
         Solística
       </span>
     </Link>
@@ -154,7 +155,7 @@ export function Header() {
 
       {/* Header principal */}
       <header className="sticky top-0 z-50 w-full border-b border-[#E5DDD1] bg-[#FBF7F1]/95 backdrop-blur-sm supports-backdrop-filter:bg-[#FBF7F1]/80">
-        <div className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-4 px-4 md:h-[88px] md:px-8 xl:px-12">
+        <div className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-4 px-4 md:h-[96px] md:px-8 xl:px-12">
           <HeaderLogo scrolled={scrolled} />
 
           <Suspense fallback={<HeaderNavDesktopFallback />}>
