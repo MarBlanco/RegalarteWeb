@@ -36,7 +36,9 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuario', plural: 'Usuarios' },
   auth: {
-    tokenExpiration: 7200,
+    // 30 días: la sesión no se cierra sola en la PC de trabajo (antes 2 h). Se cierra
+    // al elegir "Cerrar sesión" o al vencer; el panel /admin usa la misma cookie.
+    tokenExpiration: 60 * 60 * 24 * 30,
     verify: false,
     forgotPassword: {
       generateEmailSubject: () => 'Regalarte - Restablecer contraseña',

@@ -7,7 +7,7 @@ import { useAuth, waitForLogout, type User } from '@/hooks/use-auth'
  * Valida la sesión persistida al arrancar (y cuando cambia el token).
  *
  * Causa real del "You are not allowed" en /profile: el JWT expira a las
- * 2h (`tokenExpiration: 7200`) pero el store persistido conserva usuario y
+ * tiempo configurado (`tokenExpiration` en Users.ts, 30 días) pero el store persistido conserva usuario y
  * token vencido. La UI parece logueada (nombre, Hola) pero el backend ve
  * `req.user = null` y deniega todo con 403. Al detectar token inválido se
  * limpia la sesión para que los guards existentes lleven al login.
