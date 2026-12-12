@@ -22,12 +22,14 @@ function ShieldIcon({ className = 'h-4 w-4' }: Readonly<{ className?: string }>)
 }
 
 /**
- * Selector de modo (solo staff/admin autenticados): dos botones juntos,
- * [MODO EDICIÓN] [MODO CLIENTE]. El seleccionado se destaca, el otro es
- * neutro. Reutiliza `viewAsClient`; los clientes nunca ven la barra.
+ * Barra lateral de modos (solo staff/admin autenticados). Angosta y pegada al
+ * borde izquierdo, con íconos; al pasar el mouse o enfocarla se expande y
+ * muestra las etiquetas, superpuesta al contenido (no corre la página).
+ * [MODO EDICIÓN] [MODO CLIENTE] reutilizan `viewAsClient`; los clientes y
+ * visitantes nunca ven la barra.
  *
- * Solo ADMIN ve además el botón "Administrar" (panel /admin). STAFF no lo
- * ve ni puede entrar: `access.admin` lo restringe a admin en el backend.
+ * Solo ADMIN ve además "Administrar" (panel /admin). STAFF no lo ve ni puede
+ * entrar: `access.admin` lo restringe a admin en el backend.
  */
 export function EditModeBar() {
   const isStaff = useIsStaff()
@@ -39,47 +41,47 @@ export function EditModeBar() {
 
   const editing = !viewAsClient
   const base =
-    'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] sm:min-h-0 font-bold uppercase tracking-wider transition-colors sm:text-xs'
+    'flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-3 text-[11px] font-bold uppercase tracking-wider transition-colors'
   const selected = 'bg-[#B85C33] text-white shadow-xs'
   const neutral = 'text-[#5A3A28] hover:bg-[#EFDCC2]'
+  // Etiqueta: oculta (ancho 0) hasta que la barra se expande; sigue en el DOM para lectores de pantalla.
+  const label =
+    'max-w-0 overflow-hidden opacity-0 transition-all duration-200 group-hover/rail:max-w-40 group-hover/rail:opacity-100 group-focus-within/rail:max-w-40 group-focus-within/rail:opacity-100'
 
   return (
-    <div className="w-full bg-[#F6E9D8] text-[#5A3A28]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4 py-2 sm:px-6">
-        <div
-          role="group"
-          aria-label="Modo de visualización"
-          className="inline-flex items-center gap-1 rounded-full border border-[#C9A24B]/60 bg-white/40 p-1"
+    <nav
+      aria-label="Herramientas del equipo"
+      className="group/rail fixed bottom-20 left-0 z-[60] flex w-[3.25rem] flex-col gap-1 overflow-hidden rounded-r-2xl border border-l-0 border-[#C9A24B]/60 bg-[#F6E9D8]/95 p-1 text-[#5A3A28] shadow-lg backdrop-blur-sm transition-[width] duration-200 hover:w-48 focus-within:w-48 md:bottom-auto md:top-1/2 md:-translate-y-1/2"
+    >
+      <div role="group" aria-label="Modo de visualización" className="flex flex-col gap-1">
+        <button
+          type="button"
+          onClick={() => setViewAsClient(false)}
+          aria-pressed={editing}
+          className={`${base} ${editing ? selected : neutral}`}
         >
-          <button
-            type="button"
-            onClick={() => setViewAsClient(false)}
-            aria-pressed={editing}
-            className={`${base} ${editing ? selected : neutral}`}
-          >
-            <PencilIcon />
-            Modo edición
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewAsClient(true)}
-            aria-pressed={viewAsClient}
-            className={`${base} ${viewAsClient ? selected : neutral}`}
-          >
-            <EyeIcon />
-            Modo cliente
-          </button>
-        </div>
-        {isAdmin ? (
-          <Link
-            href="/admin"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#B85C33] bg-[#B85C33] px-3 py-1.5 sm:min-h-0 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#9E4E2B] sm:text-xs"
-          >
-            <ShieldIcon />
-            Administrar
-          </Link>
-        ) : null}
+          <PencilIcon className="h-4 w-4 shrink-0" />
+          <span className={label}>Modo edición</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewAsClient(true)}
+          aria-pressed={viewAsClient}
+          className={`${base} ${viewAsClient ? selected : neutral}`}
+        >
+          <EyeIcon className="h-4 w-4 shrink-0" />
+          <span className={label}>Modo cliente</span>
+        </button>
       </div>
-    </div>
+      {isAdmin ? (
+        <Link
+          href="/admin"
+          className={`${base} border border-[#B85C33] bg-[#B85C33] text-white hover:bg-[#9E4E2B]`}
+        >
+          <ShieldIcon className="h-4 w-4 shrink-0" />
+          <span className={label}>Administrar</span>
+        </Link>
+      ) : null}
+    </nav>
   )
 }
