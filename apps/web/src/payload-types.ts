@@ -77,6 +77,7 @@ export interface Config {
     orders: Order;
     coupons: Coupon;
     subscribers: Subscriber;
+    'withdrawal-requests': WithdrawalRequest;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -94,6 +95,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     coupons: CouponsSelect<false> | CouponsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'withdrawal-requests': WithdrawalRequestsSelect<false> | WithdrawalRequestsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -538,6 +540,21 @@ export interface Subscriber {
   createdAt: string;
 }
 /**
+ * Pedidos de revocación de compra (10 días corridos). Responder por correo con la constancia y coordinar la devolución; los gastos de devolución son del vendedor.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-requests".
+ */
+export interface WithdrawalRequest {
+  id: number;
+  orderNumber: string;
+  email: string;
+  reason?: string | null;
+  status: 'pending' | 'handled';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -600,6 +617,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'withdrawal-requests';
+        value: number | WithdrawalRequest;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -981,6 +1002,18 @@ export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   active?: T;
   source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-requests_select".
+ */
+export interface WithdrawalRequestsSelect<T extends boolean = true> {
+  orderNumber?: T;
+  email?: T;
+  reason?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

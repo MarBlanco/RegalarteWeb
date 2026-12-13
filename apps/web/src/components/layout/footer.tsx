@@ -245,7 +245,20 @@ export function Footer() {
                 ·{' '}
                 <Link href={RETURNS_POLICY_HREF} className="underline-offset-2 hover:underline">
                   Cambios y devoluciones
-                </Link>
+                </Link>{' '}
+                ·{' '}
+                <Link href="/arrepentimiento" className="underline-offset-2 hover:underline">
+                  Botón de arrepentimiento
+                </Link>{' '}
+                ·{' '}
+                <a
+                  href="https://www.argentina.gob.ar/servicio/iniciar-un-reclamo-ante-defensa-del-consumidor"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-2 hover:underline"
+                >
+                  Defensa del Consumidor: iniciá un reclamo
+                </a>
               </p>
               <p className="text-xs text-[#9A8A7A] text-center sm:text-right">
                 Diseño y desarrollo web{' '}

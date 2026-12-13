@@ -153,7 +153,7 @@ export function CategoryProductCard({ product }: { product: HomeShowcaseProduct 
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             ) : (
-              <span className="flex h-full w-full items-center justify-center text-xs text-[#9A8A7A]">
+              <span className="flex h-full w-full items-center justify-center text-xs text-[#7A6A5D]">
                 Sin imagen
               </span>
             )}

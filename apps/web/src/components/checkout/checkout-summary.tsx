@@ -200,7 +200,7 @@ export function CheckoutSummary({
           {simulatedPayment
             ? 'Modo prueba: no se realiza ningún cobro.'
             : 'Te llevamos a Mercado Pago para completar el pago de forma segura.'}{' '}
-          Precios en pesos argentinos.
+          Precios finales en pesos argentinos, con impuestos incluidos.
         </p>
         <PaymentTrust />
       </CardContent>

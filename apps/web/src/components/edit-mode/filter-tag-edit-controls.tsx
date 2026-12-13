@@ -237,7 +237,7 @@ export function FilterTagRowControls({
   }
 
   const iconBtn =
-    'inline-flex h-5 w-5 items-center justify-center rounded-full text-[#9A8A7A] transition-colors hover:text-[#C45A37] disabled:opacity-50'
+    'inline-flex h-5 w-5 items-center justify-center rounded-full text-[#7A6A5D] transition-colors hover:text-[#C45A37] disabled:opacity-50'
 
   return (
     <>

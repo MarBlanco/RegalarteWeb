@@ -90,7 +90,7 @@ export default function CartPage() {
   return (
     <div className="flex-1 bg-[#FDFBF7]">
       <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:py-8">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#9A8A7A]">
+        <nav aria-label="Breadcrumb" className="text-xs text-[#7A6A5D]">
           <Link href="/" className="transition-colors hover:text-[#C45A37]">
             Inicio
           </Link>
@@ -190,7 +190,7 @@ export default function CartPage() {
                 <div className="mt-4 overflow-hidden rounded-lg border border-[#EBDFD1] bg-[#FFFDF9]">
                   <div
                     aria-hidden="true"
-                    className="hidden grid-cols-[minmax(0,1fr)_110px_140px_120px_56px] items-center gap-x-3 border-b border-[#EBDFD1] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A8A7A] md:grid"
+                    className="hidden grid-cols-[minmax(0,1fr)_110px_140px_120px_56px] items-center gap-x-3 border-b border-[#EBDFD1] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A6A5D] md:grid"
                   >
                     <span>Producto</span>
                     <span className="text-center">Precio unitario</span>
@@ -223,7 +223,7 @@ export default function CartPage() {
                                   className="object-cover"
                                 />
                               ) : (
-                                <span className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] text-[#9A8A7A]">
+                                <span className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] text-[#7A6A5D]">
                                   Sin imagen
                                 </span>
                               )}
@@ -345,7 +345,7 @@ export default function CartPage() {
                     <div className="flex items-start justify-between gap-3">
                       <dt className="text-[#5C4A3D]">
                         Envío
-                        <span className="block text-[11px] text-[#9A8A7A]">
+                        <span className="block text-[11px] text-[#7A6A5D]">
                           {ship.reached
                             ? 'Llega entre 2 y 4 días hábiles'
                             : 'Se calcula en el checkout'}

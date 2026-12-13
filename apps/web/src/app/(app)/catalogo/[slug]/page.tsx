@@ -5,6 +5,7 @@ import { ImageGallery } from '@/components/catalog/image-gallery'
 import { ProductDetailActions } from '@/components/catalog/product-detail-actions'
 import { ProductNotesCard } from '@/components/catalog/product-notes-card'
 import { PaymentTrust } from '@/components/layout/payment-trust'
+import { lowStock } from '@/lib/low-stock'
 import { ProductTabs } from '@/components/catalog/product-tabs'
 import { RelatedSlider } from '@/components/catalog/related-slider'
 import { BenefitsBlock } from '@/components/catalog/benefits-block'
@@ -293,7 +294,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:py-8">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#9A8A7A]">
+        <nav aria-label="Breadcrumb" className="text-xs text-[#7A6A5D]">
           <Link href="/" className="transition-colors hover:text-[#C45A37]">
             Inicio
           </Link>
@@ -381,7 +382,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </span>
                 {typeof product.compareAtPrice === 'number' &&
                 product.compareAtPrice > product.price ? (
-                  <span className="text-sm text-[#9A8A7A] line-through">
+                  <span className="text-sm text-[#7A6A5D] line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>
                 ) : null}
@@ -420,6 +421,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
               {agotado ? (
                 <p className="mt-2 text-xs font-medium text-[#7A6A5D]">
                   Agotado por el momento.
+                </p>
+              ) : lowStock(product.stock) ? (
+                <p className="mt-2 text-xs font-medium text-[#B85C33]">
+                  {lowStock(product.stock)}
                 </p>
               ) : null}
               <PaymentTrust className="mt-4" />

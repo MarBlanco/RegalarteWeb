@@ -21,7 +21,7 @@ export function Testimonials() {
                 </blockquote>
                 <figcaption className="mt-3 text-xs font-medium text-[#38271D]">
                   {t.author}
-                  {t.product ? <span className="font-normal text-[#9A8A7A]"> · {t.product}</span> : null}
+                  {t.product ? <span className="font-normal text-[#7A6A5D]"> · {t.product}</span> : null}
                 </figcaption>
               </figure>
             </li>

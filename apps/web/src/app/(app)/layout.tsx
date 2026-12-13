@@ -10,6 +10,7 @@ import { EditModeBar } from '@/components/edit-mode/edit-mode-bar'
 import { PostHog } from '@/components/analytics/posthog'
 import { Clarity } from '@/components/analytics/clarity'
 import { GoogleAnalytics } from '@/components/analytics/google-analytics'
+import { ConsentGate } from '@/components/analytics/consent-gate'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -59,9 +60,11 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <body className={`${inter.className} min-h-screen flex flex-col`}>
-        <PostHog />
-        <Clarity />
-        <GoogleAnalytics />
+        <ConsentGate>
+          <PostHog />
+          <Clarity />
+          <GoogleAnalytics />
+        </ConsentGate>
         <Providers>
           <EditModeBar />
           <Header />

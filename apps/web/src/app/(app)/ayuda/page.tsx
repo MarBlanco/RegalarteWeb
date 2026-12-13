@@ -14,7 +14,7 @@ export default function AyudaPage() {
   return (
     <div className="bg-[#FDFBF7]">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#9A8A7A]">
+        <nav aria-label="Breadcrumb" className="text-xs text-[#7A6A5D]">
           <Link href="/" className="transition-colors hover:text-[#C45A37]">
             Inicio
           </Link>

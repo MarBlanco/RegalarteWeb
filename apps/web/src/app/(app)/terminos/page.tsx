@@ -48,7 +48,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Cambios, devoluciones y arrepentimiento',
     paragraphs: [
       'Si recibís un producto con fallas o distinto del pedido, contactanos cuanto antes con tu número de pedido y fotos, por correo o al 11 5858-2146, y vemos cada caso en particular para coordinar el cambio o el reintegro.',
-      'Conforme a la Ley 24.240 de Defensa del Consumidor, tenés derecho a revocar la compra dentro de los diez (10) días corridos desde que recibís el producto o se celebra el contrato, lo último que ocurra, sin costo y siempre que el producto esté sin uso y en su empaque original. Podés ejercerlo escribiéndonos por los canales de contacto.',
+      'Conforme a la Ley 24.240 de Defensa del Consumidor, tenés derecho a revocar la compra dentro de los diez (10) días corridos desde que recibís el producto o se celebra el contrato, lo último que ocurra, sin costo y siempre que el producto esté sin uso y en su empaque original. Podés ejercerlo desde el botón de arrepentimiento (/arrepentimiento) o escribiéndonos por los canales de contacto. Los gastos de devolución corren por nuestra cuenta.',
     ],
   },
   {

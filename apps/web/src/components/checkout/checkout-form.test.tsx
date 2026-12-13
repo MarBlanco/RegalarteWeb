@@ -71,7 +71,11 @@ function fillContact() {
   fireEvent.change(screen.getByLabelText(/^Teléfono/), { target: { value: '+54 11 5555 5555' } })
 }
 
-const pay = () => fireEvent.click(screen.getByRole('button', { name: 'Pagar y finalizar' }))
+const pay = () => {
+  const terms = screen.getByRole('checkbox', { name: /Leí y acepto/ })
+  if (!(terms as HTMLInputElement).checked) fireEvent.click(terms)
+  fireEvent.click(screen.getByRole('button', { name: 'Pagar y finalizar' }))
+}
 
 describe('CheckoutForm — estilo Mercado Pago', () => {
   it('muestra producto, forma de entrega, medio de pago y resumen con el botón de pago', () => {
@@ -159,6 +163,28 @@ describe('CheckoutForm — estilo Mercado Pago', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cambiar dirección' }))
     expect(screen.getByLabelText(/^Dirección/)).toHaveValue('Lugones 5')
+  })
+
+  it('sin aceptar los Términos no se crea el pedido', async () => {
+    render(<CheckoutForm />)
+    fireEvent.click(screen.getByRole('radio', { name: /Retiro/ }))
+    fillContact()
+    fireEvent.click(screen.getByRole('button', { name: 'Pagar y finalizar' }))
+    expect(await screen.findAllByText(/Aceptá los Términos/)).not.toHaveLength(0)
+    expect(orderBodies).toHaveLength(0)
+  })
+
+  it('regalo: la dedicatoria viaja en la nota del pedido y el retiro se conserva', async () => {
+    render(<CheckoutForm />)
+    fireEvent.click(screen.getByRole('radio', { name: /Retiro/ }))
+    fillContact()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Es un regalo' }))
+    fireEvent.change(screen.getByLabelText('Dedicatoria'), { target: { value: 'Feliz cumple' } })
+    pay()
+    await waitFor(() => expect(orderBodies).toHaveLength(1))
+    expect(orderBodies[0].notes.message).toBe(
+      'RETIRO EN LOCAL\nREGALO: sin precios en el paquete. Dedicatoria: Feliz cumple',
+    )
   })
 
   it('el cupón es opcional: sin usarlo se paga directo sin enviar cupón', async () => {

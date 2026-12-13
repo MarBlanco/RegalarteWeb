@@ -53,7 +53,7 @@ function TipoCard({
           {tipo.name}
         </span>
         {tipo.tagline ? (
-          <span className="block truncate text-[11px] text-[#9A8A7A]">
+          <span className="block truncate text-[11px] text-[#7A6A5D]">
             {tipo.tagline}
           </span>
         ) : null}

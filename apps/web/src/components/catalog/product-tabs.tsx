@@ -59,7 +59,7 @@ export function ProductTabs({ description, characteristics, editorial }: Product
               'shrink-0 whitespace-nowrap border-b-2 py-3 text-[11px] sm:pb-2.5 sm:pt-0 font-semibold uppercase tracking-[0.12em] transition-colors',
               active === tab.id
                 ? 'border-[#B85C33] text-[#38271D]'
-                : 'border-transparent text-[#9A8A7A] hover:text-[#38271D]',
+                : 'border-transparent text-[#7A6A5D] hover:text-[#38271D]',
             )}
           >
             {tab.label}
