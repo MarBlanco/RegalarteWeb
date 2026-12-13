@@ -54,7 +54,11 @@ export function OrderNextSteps({
   const paid = order.status === 'paid' || order.status === 'fulfilled'
   const tracking = paid ? resolveTracking(order.tracking) : null
   const whatsapp = whatsappOrderLink(links.whatsapp, order.orderNumber)
-  const addressLine = order.address ? formatAddressLine(order.address) : ''
+  // El enlace de la página es "quien lo tenga entra" (firma sin vencimiento y el
+  // pedido no tiene un usuario dueño): el número de la calle no se muestra completo.
+  const addressLine = order.address
+    ? formatAddressLine({ ...order.address, street: order.address.street.replace(/\d/g, '•') })
+    : ''
 
   return (
     <div className="space-y-5 border-t border-[#F1E9DD] pt-5 text-left">

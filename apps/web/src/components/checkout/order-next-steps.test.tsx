@@ -19,7 +19,9 @@ describe('OrderNextSteps', () => {
   it('pedido pagado con envío: tres pasos con el plazo de 48 hs, dirección y ayuda', () => {
     render(<OrderNextSteps order={shipped} links={links} />)
     expect(screen.getByText(/dentro de las 48 hs con Cargo o Correo Argentino/)).toBeInTheDocument()
-    expect(screen.getByText(/Lugones 5/)).toBeInTheDocument()
+    // El número de la calle va oculto: el enlace de la página no identifica a su dueño.
+    expect(screen.getByText(/Lugones •, Colón/)).toBeInTheDocument()
+    expect(screen.queryByText(/Lugones 5/)).toBeNull()
     expect(screen.getByText(/¿Está mal\? Escribinos antes de que lo despachemos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir a Instagram' })).toHaveAttribute('href', links.instagram)
     // Sin código cargado no hay botón de seguimiento ni promesa de fecha.
