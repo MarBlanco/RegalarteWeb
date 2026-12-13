@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from './route'
+import { resetRateLimits } from '@/lib/rate-limit'
 
 vi.mock('payload', () => ({ getPayload: vi.fn() }))
 vi.mock('@payload-config', () => ({ default: {} }))
@@ -23,6 +24,7 @@ function mockDb(docs: unknown[] = []) {
 }
 
 beforeEach(() => {
+  resetRateLimits()
   vi.clearAllMocks()
 })
 
@@ -84,5 +86,24 @@ describe('POST /api/newsletter', () => {
     const res = await POST(post({ email: 'ana@mail.com' }))
     expect(res.status).toBe(500)
     expect(JSON.stringify(await res.json())).not.toContain('db caída')
+  })
+})
+
+describe('límite de intentos', () => {
+  it('corta con 429 y Retry-After al pasar de 5 intentos', async () => {
+    resetRateLimits()
+    vi.mocked(getPayload).mockResolvedValue(mockDb() as never)
+    const make = () =>
+      POST(
+        new Request('http://x/api/newsletter', {
+          method: 'POST',
+          headers: { 'x-forwarded-for': '9.9.9.9' },
+          body: JSON.stringify({ email: 'a@b.co' }),
+        }),
+      )
+    for (let i = 0; i < 5; i++) expect((await make()).status).toBe(200)
+    const blocked = await make()
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('Retry-After')).not.toBeNull()
   })
 })

@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/format'
+import { PurchaseTracker } from '@/components/analytics/purchase-tracker'
 import {
   isReturnResult,
   verifyOrderSig,
@@ -22,6 +23,7 @@ interface ReturnOrder {
   orderNumber: string
   status: string
   total: number
+  items?: Array<{ product?: unknown; name?: string; quantity?: number; unitPrice?: number }>
 }
 
 /**
@@ -50,10 +52,19 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
   if (!order) notFound()
 
   const paid = order.status === 'paid'
+  const trackedItems = (order.items ?? []).map((i) => ({
+    productId: typeof i.product === 'object' && i.product !== null ? String((i.product as { id?: unknown }).id) : String(i.product ?? ''),
+    name: String(i.name ?? ''),
+    unitPrice: Number(i.unitPrice ?? 0),
+    quantity: Number(i.quantity ?? 1),
+  }))
   const pending = order.status === 'pending'
 
   return (
     <div className="flex-1 bg-background">
+      {paid ? (
+        <PurchaseTracker orderNumber={order.orderNumber} items={trackedItems} total={order.total} />
+      ) : null}
       <div className="container max-w-xl py-8 lg:py-12">
         <Card>
           <CardContent className="space-y-4 p-6 text-center sm:p-8">

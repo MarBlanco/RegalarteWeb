@@ -23,8 +23,6 @@ import {
 } from '@/lib/checkout'
 import { syncCartWithOrder } from '@/lib/cart/cart-sync'
 import { selectTotals, useCartStore } from '@/lib/cart'
-import { getSubtotal } from '@/lib/cart/pricing'
-import { trackPurchase } from '@/lib/analytics/ga'
 import { useAuth } from '@/hooks/use-auth'
 import { useFreeShippingThreshold } from '@/lib/site-content-client'
 import { getPaymentProvider } from '@/lib/payment'
@@ -122,14 +120,8 @@ export function CheckoutForm() {
       setStatus(submitResult.status)
 
       if (submitResult.status === 'success') {
-        // TICKET-022: evento GA4 `purchase` con el snapshot de lo comprado.
-        const { items, mode } = useCartStore.getState()
-        trackPurchase(
-          submitResult.orderId ?? 'unknown',
-          items,
-          getSubtotal(items, mode),
-        )
-
+        // El evento GA4 `purchase` se emite al volver de Mercado Pago con el pedido pagado
+        // (`PurchaseTracker`), no acá: crear el pedido todavía no es una venta.
         const decision = await continueCheckout(submitResult, undefined, {
           payerEmail: values.customer.email,
         })

@@ -1,3 +1,4 @@
+import { tooManyRequests } from '@/lib/rate-limit-response'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -48,6 +49,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * intento nuevo cuando la anterior terminó sin pagarse.
  */
 export async function POST(req: Request) {
+  const limited = tooManyRequests(req, 'mp-orders', { limit: 30, windowMs: 10 * 60_000 }, {
+    error: 'Demasiados intentos. Probá de nuevo en unos minutos.',
+  })
+  if (limited) return limited
   let body: unknown
   try {
     body = await req.json()

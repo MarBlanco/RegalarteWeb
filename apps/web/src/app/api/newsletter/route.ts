@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { tooManyRequests } from '@/lib/rate-limit-response'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +19,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
  * y reactiva a quien se había dado de baja.
  */
 export async function POST(req: Request) {
+  const limited = tooManyRequests(req, 'newsletter', { limit: 5, windowMs: 10 * 60_000 })
+  if (limited) return limited
   let body: unknown
   try {
     body = await req.json()

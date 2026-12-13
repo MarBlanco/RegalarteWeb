@@ -9,6 +9,7 @@
  * el snapshot desde el carrito).
  */
 
+import { tooManyRequests } from '@/lib/rate-limit-response'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -238,6 +239,13 @@ const NO_STORE: ResponseInit['headers'] = {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  const limited = tooManyRequests(
+    req,
+    'orders',
+    { limit: 30, windowMs: 10 * 60_000 },
+    { status: 'error', message: 'Demasiados intentos. Probá de nuevo en unos minutos.' } satisfies CreateOrderResult,
+  )
+  if (limited) return limited
   let payload: unknown
   try {
     payload = await req.json()
