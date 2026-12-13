@@ -27,7 +27,7 @@ Atención: `FOUNDATION.md` y `docs/README.md` conservan el estado histórico "PR
 - `apps/web/src/lib/` — lógica de dominio (`cart`, `checkout`, `orders`, `payment`, `catalog`, `wishlist`, `analytics`).
 - `apps/web/src/payload.config.ts` — configuración de Payload.
 - `apps/web/scripts/migrate-on-build.mjs` — migra en el build de Vercel.
-- `.github/workflows/` — CI, CodeQL, SonarCloud.
+- `.github/workflows/` — CI, CodeQL.
 - `.claude/settings.json` (plugins del Harness habilitados) y `.claude/harness.manifest.json` (perfil y gates; lo gestiona SyncProject, no se edita a mano). `.claude/agents/` y `.claude/skills/` ya no contienen copias: las capacidades vienen de plugins.
 
 ## 4. Jerarquía de autoridad
@@ -107,7 +107,7 @@ CI (`.github/workflows/ci.yml`) ejecuta auditoría de dependencias de producció
 - `WORKING.md` — tickets y auditorías (estado informativo).
 - `docs/AUDIT-001`…`006` — evidencia de cierre; AUDIT-006 fija qué está ACCEPTED/DEFERRED.
 - `docs/24`–`28` — blocker reports por ticket.
-- `docs/CI_QUALITY_GATES.md`, `docs/29`–`31` — CI, branch protection, CodeRabbit, SonarCloud. Describen configuración recomendada: verificar el estado real (p. ej. con `gh`) antes de asumirla activa.
+- `docs/CI_QUALITY_GATES.md`, `docs/29`–`30` — CI, branch protection, CodeRabbit. Describen configuración recomendada: verificar el estado real (p. ej. con `gh`) antes de asumirla activa.
 - `docs/knowledge/*` — PWA, Solística, Wholesale, Discovery Commerce.
 
 ## 10. Git y protección del estado local
