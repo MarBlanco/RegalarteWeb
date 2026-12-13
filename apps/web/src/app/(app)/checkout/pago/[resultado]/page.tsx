@@ -5,6 +5,10 @@ import config from '@payload-config'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/format'
+import { OrderNextSteps } from '@/components/checkout/order-next-steps'
+import { resolveSocialLinks } from '@/lib/site-settings'
+import { isOrderStatus } from '@/lib/orders/transitions'
+import { toNextStepsOrder, type ThanksOrderDoc } from '@/lib/orders/thanks'
 import {
   isReturnResult,
   verifyOrderSig,
@@ -17,12 +21,7 @@ interface PageProps {
   searchParams?: Promise<{ order?: string; sig?: string }>
 }
 
-interface ReturnOrder {
-  id: number
-  orderNumber: string
-  status: string
-  total: number
-}
+type ReturnOrder = Omit<ThanksOrderDoc, 'status'> & { id: number; status: string }
 
 /**
  * Retorno desde Mercado Pago (success/failure/pending).
@@ -51,6 +50,9 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
 
   const paid = order.status === 'paid'
   const pending = order.status === 'pending'
+  const stored = await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
+  const social = resolveSocialLinks(stored)
+  const firstName = order.customer?.firstName?.trim()
 
   return (
     <div className="flex-1 bg-background">
@@ -62,14 +64,16 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
             </p>
             <h1 className="text-2xl font-bold tracking-tight">
               {paid
-                ? '¡Pago acreditado!'
+                ? firstName
+                  ? `Gracias, ${firstName}. Tu pago está acreditado.`
+                  : '¡Pago acreditado!'
                 : pending
                   ? 'Estamos confirmando tu pago'
                   : 'Tu pedido necesita revisión'}
             </h1>
             <p className="text-sm text-muted-foreground">
               {paid
-                ? `Recibimos tu pago de ${formatPrice(order.total)}. Te avisaremos por email cuando lo preparemos.`
+                ? `Recibimos tu pago de ${formatPrice(order.total)}. Ya estamos preparando tu pedido.`
                 : pending
                   ? 'Mercado Pago está procesando el pago. Esta página refleja el estado real de tu pedido.'
                   : 'El pedido no quedó pagado. Si se debitó algún monto, se reversa automáticamente.'}
@@ -78,6 +82,12 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
               <p className="text-sm font-medium tabular-nums">
                 Total del pedido: {formatPrice(order.total)}
               </p>
+            ) : null}
+            {isOrderStatus(order.status) ? (
+              <OrderNextSteps
+                order={toNextStepsOrder({ ...order, status: order.status })}
+                links={{ whatsapp: social.whatsapp, instagram: social.instagram }}
+              />
             ) : null}
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
               <Button asChild>
