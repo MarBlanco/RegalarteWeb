@@ -37,6 +37,19 @@ describe('OrderConfirmation', () => {
     expect(screen.queryByText('Recibimos tu pedido')).toBeNull()
   })
 
+  it('pedido pagado con nombre: saludo con el nombre en una línea y siguiente paso debajo', () => {
+    render(
+      <OrderConfirmation
+        order={{ orderNumber: 'RG-0004', status: 'paid', total: 9000, firstName: 'Martina' }}
+        nextSteps={<p>Bloque de siguientes pasos</p>}
+      />,
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Gracias, Martina. Tu pedido está confirmado.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Bloque de siguientes pasos')).toBeInTheDocument()
+  })
+
   it('pago simulado no altera un pedido ya pagado', () => {
     render(
       <OrderConfirmation

@@ -463,6 +463,13 @@ export interface Order {
   notes?: {
     message?: string | null;
   };
+  /**
+   * Se completa al despachar (dentro de las 48 hs de pagado). Con el código cargado, el cliente ve "Seguir mi envío" en la página de su pedido.
+   */
+  tracking?: {
+    carrier?: ('cargo' | 'correo_argentino' | 'other') | null;
+    code?: string | null;
+  };
   items: {
     product: number | Product;
     slug: string;
@@ -923,6 +930,12 @@ export interface OrdersSelect<T extends boolean = true> {
     | T
     | {
         message?: T;
+      };
+  tracking?:
+    | T
+    | {
+        carrier?: T;
+        code?: T;
       };
   items?:
     | T

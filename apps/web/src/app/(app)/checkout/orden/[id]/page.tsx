@@ -5,7 +5,10 @@ import {
   OrderConfirmation,
   type OrderConfirmationData,
 } from '@/components/checkout/order-confirmation'
+import { OrderNextSteps } from '@/components/checkout/order-next-steps'
 import { getPaymentProvider } from '@/lib/payment'
+import { resolveSocialLinks } from '@/lib/site-settings'
+import { toNextStepsOrder, type ThanksOrderDoc } from '@/lib/orders/thanks'
 import { verifyOrderSig } from '@/lib/mercadopago/return-urls'
 import { isOrderStatus } from '@/lib/orders/transitions'
 
@@ -36,20 +39,29 @@ export default async function OrdenPage({
   const payload = await getPayload({ config })
   const order = (await payload
     .findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })
-    .catch(() => null)) as
-    | { orderNumber: string; status: string; total: number }
-    | null
+    .catch(() => null)) as (Omit<ThanksOrderDoc, 'status'> & { status: string }) | null
   if (!order || !isOrderStatus(order.status)) notFound()
+  const doc: ThanksOrderDoc = { ...order, status: order.status }
+
+  const stored = await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
+  const social = resolveSocialLinks(stored)
 
   const data: OrderConfirmationData = {
-    orderNumber: order.orderNumber,
-    status: order.status,
-    total: order.total,
+    orderNumber: doc.orderNumber,
+    status: doc.status,
+    total: doc.total,
+    firstName: doc.customer?.firstName,
   }
   return (
     <OrderConfirmation
       order={data}
       simulated={getPaymentProvider().name !== 'mercadopago'}
+      nextSteps={
+        <OrderNextSteps
+          order={toNextStepsOrder(doc)}
+          links={{ whatsapp: social.whatsapp, instagram: social.instagram }}
+        />
+      }
     />
   )
 }

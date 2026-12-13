@@ -12,6 +12,11 @@ export type DeliveryMethod = 'shipping' | 'pickup'
 
 export const PICKUP_NOTE_PREFIX = 'RETIRO EN LOCAL'
 
+/** true si el pedido guardado es un retiro en local (marca al inicio de las observaciones). */
+export function isPickupNote(message: unknown): boolean {
+  return typeof message === 'string' && message.startsWith(PICKUP_NOTE_PREFIX)
+}
+
 /** Punto de retiro: el mismo que muestra el pie de la tienda (Colón, Entre Ríos). */
 export const PICKUP_POINT = {
   name: 'Colón, Entre Ríos',
