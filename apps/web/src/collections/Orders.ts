@@ -196,6 +196,28 @@ export const Orders: CollectionConfig = {
       ],
     },
     {
+      name: 'tracking',
+      type: 'group',
+      label: 'Seguimiento del envío',
+      admin: {
+        description:
+          'Se completa al despachar (dentro de las 48 hs de pagado). Con el código cargado, el cliente ve "Seguir mi envío" en la página de su pedido.',
+      },
+      fields: [
+        {
+          name: 'carrier',
+          type: 'select',
+          label: 'Transportista',
+          options: [
+            { label: 'Cargo', value: 'cargo' },
+            { label: 'Correo Argentino', value: 'correo_argentino' },
+            { label: 'Otro', value: 'other' },
+          ],
+        },
+        { name: 'code', type: 'text', label: 'Código de seguimiento' },
+      ],
+    },
+    {
       name: 'items',
       type: 'array',
       required: true,

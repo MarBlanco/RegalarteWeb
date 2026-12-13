@@ -27,41 +27,6 @@ const giftIcon = (
   </svg>
 )
 
-const topBarItems = [
-  {
-    label: 'Envíos a todo el país',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-        <path d="M1 8h13v9H1z" />
-        <path d="M14 11h4l3 3v3h-7z" />
-        <circle cx="5.5" cy="17.5" r="1.8" />
-        <circle cx="17.5" cy="17.5" r="1.8" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Packaging premium',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-        <rect x="3" y="8" width="18" height="4" />
-        <path d="M5 12v9h14v-9" />
-        <path d="M12 8v13" />
-        <path d="M12 8c-4 0-5.5-1.5-5.5-3.5C6.5 3 8 2.5 9 3.5 10.5 5 12 8 12 8z" />
-        <path d="M12 8c4 0 5.5-1.5 5.5-3.5 0-1.5-1.5-2-2.5-1C13.5 5 12 8 12 8z" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Pagos seguros',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-        <rect x="4" y="10" width="16" height="10" rx="1.5" />
-        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-      </svg>
-    ),
-  },
-]
-
 const iconBtn =
   'flex h-11 w-11 items-center justify-center text-[#38271D] transition-colors hover:text-[#C45A37] sm:h-9 sm:w-9'
 
@@ -136,23 +101,6 @@ export function Header() {
   const scrolled = useScrolled()
   return (
     <>
-      {/* Barra superior */}
-      <div className="w-full overflow-hidden bg-[#A15C38] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-1.5 sm:justify-between">
-          {topBarItems.map((item, index) => (
-            <span
-              key={item.label}
-              className={`items-center justify-center gap-1.5 text-[10px] font-medium uppercase tracking-wide sm:text-[11px] ${
-                index === 0 ? 'flex' : 'hidden sm:flex'
-              }`}
-            >
-              {item.icon}
-              <span className="whitespace-nowrap">{item.label}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* Header principal */}
       <header className="sticky top-0 z-50 w-full border-b border-[#E5DDD1] bg-[#FBF7F1]/95 backdrop-blur-sm supports-backdrop-filter:bg-[#FBF7F1]/80">
         <div className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-4 px-4 md:h-[96px] md:px-8 xl:px-12">

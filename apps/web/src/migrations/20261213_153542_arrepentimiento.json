@@ -2387,6 +2387,19 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "tracking_carrier": {
+          "name": "tracking_carrier",
+          "type": "enum_orders_tracking_carrier",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tracking_code": {
+          "name": "tracking_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -4480,6 +4493,15 @@
         "quemadores",
         "packs",
         "regalarte"
+      ]
+    },
+    "public.enum_orders_tracking_carrier": {
+      "name": "enum_orders_tracking_carrier",
+      "schema": "public",
+      "values": [
+        "cargo",
+        "correo_argentino",
+        "other"
       ]
     }
   },

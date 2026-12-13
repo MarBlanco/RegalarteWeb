@@ -13,6 +13,7 @@ import * as migration_20260927_132401 from './20260927_132401';
 import * as migration_20261005_105342_admin_config from './20261005_105342_admin_config';
 import * as migration_20261023_130059_payload_3_92_reset_password_requested_at from './20261023_130059_payload_3_92_reset_password_requested_at';
 import * as migration_20261201_145925_newsletter_suscriptores from './20261201_145925_newsletter_suscriptores';
+import * as migration_20261213_145919_seguimiento_envio from './20261213_145919_seguimiento_envio';
 import * as migration_20261213_151658_paquete_envio from './20261213_151658_paquete_envio';
 import * as migration_20261213_153542_arrepentimiento from './20261213_153542_arrepentimiento';
 
@@ -93,6 +94,11 @@ export const migrations = [
     name: '20261201_145925_newsletter_suscriptores',
   },
   {
+    up: migration_20261213_145919_seguimiento_envio.up,
+    down: migration_20261213_145919_seguimiento_envio.down,
+    name: '20261213_145919_seguimiento_envio',
+  },
+  {
     up: migration_20261213_151658_paquete_envio.up,
     down: migration_20261213_151658_paquete_envio.down,
     name: '20261213_151658_paquete_envio',
@@ -100,6 +106,6 @@ export const migrations = [
   {
     up: migration_20261213_153542_arrepentimiento.up,
     down: migration_20261213_153542_arrepentimiento.down,
-    name: '20261213_153542_arrepentimiento'
+    name: '20261213_153542_arrepentimiento',
   },
 ];
