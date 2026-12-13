@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { parseWithdrawal } from '@/lib/withdrawal'
+import { tooManyRequests } from '@/lib/rate-limit-response'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,8 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
  * Body: { orderNumber, email, reason?, website? }. `website` es un campo trampa (honeypot).
  */
 export async function POST(req: Request) {
+  const limited = tooManyRequests(req, 'arrepentimiento', { limit: 5, windowMs: 10 * 60_000 })
+  if (limited) return limited
   let body: unknown
   try {
     body = await req.json()

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { findActiveCoupon } from '@/lib/orders/coupon-service'
+import { tooManyRequests } from '@/lib/rate-limit-response'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +12,9 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
  * revalida el código al crear la orden (AUDIT-004).
  */
 export async function POST(req: Request) {
+  // Anti fuerza bruta de códigos: 20 intentos por minuto por IP.
+  const limited = tooManyRequests(req, 'coupon', { limit: 20, windowMs: 60_000 }, { valid: false })
+  if (limited) return limited
   let body: unknown
   try {
     body = await req.json()

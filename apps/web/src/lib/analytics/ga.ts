@@ -166,7 +166,37 @@ export function trackBeginCheckout(
   } satisfies EcommerceEventParams)
 }
 
-/** purchase — fire when an order is confirmed. */
+export interface PaidOrderItem {
+  productId: string | number
+  name: string
+  unitPrice: number
+  quantity: number
+}
+
+/**
+ * purchase de un pedido YA PAGADO (confirmado por el webhook de Mercado Pago). Se emite desde la
+ * página de retorno cuando el pedido figura `paid`, nunca al crearlo: un pedido abandonado no es
+ * una venta.
+ */
+export function trackPaidOrder(
+  orderNumber: string,
+  items: ReadonlyArray<PaidOrderItem>,
+  total: number,
+): void {
+  track('purchase', {
+    transaction_id: orderNumber,
+    currency: CURRENCY,
+    value: total,
+    items: items.map((i) => ({
+      item_id: String(i.productId),
+      item_name: i.name,
+      price: i.unitPrice,
+      quantity: i.quantity,
+    })),
+  } satisfies EcommerceEventParams)
+}
+
+/** purchase — legado (carrito). Ya no se usa en el checkout: ver `trackPaidOrder`. */
 export function trackPurchase(
   orderId: string,
   items: ReadonlyArray<import('@/lib/cart/types').CartItem>,

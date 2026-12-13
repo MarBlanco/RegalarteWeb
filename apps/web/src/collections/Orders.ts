@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
 import { canTransition, isOrderStatus } from '@/lib/orders/transitions'
+import { becamePaid, decrementStock } from '@/lib/orders/stock'
 
 /**
  * Orders: coleccion transaccional de pedidos creados por el checkout.
@@ -76,6 +78,30 @@ export const Orders: CollectionConfig = {
     delete: () => false,
   },
   hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        // El stock baja una sola vez, al pasar a `paid` (webhook o cambio manual).
+        if (operation !== 'update' || !becamePaid(previousDoc?.status, doc?.status)) return doc
+        const drizzle = (req.payload.db as unknown as {
+          drizzle?: { execute: (query: unknown) => Promise<unknown> }
+        }).drizzle
+        if (!drizzle) return doc
+        const { failed } = await decrementStock(
+          (productId, units) =>
+            drizzle.execute(
+              sql`UPDATE "products" SET "stock" = GREATEST("stock" - ${units}, 0) WHERE "id" = ${productId} AND "stock" IS NOT NULL`,
+            ),
+          doc.items,
+        )
+        if (failed.length > 0) {
+          console.warn('[orders] no se pudo bajar el stock de algunos productos', {
+            orderId: doc.id,
+            productIds: failed,
+          })
+        }
+        return doc
+      },
+    ],
     beforeChange: [
       ({ data, operation, originalDoc }) => {
         // AUDIT-005: bloquear transiciones de estado invalidas.

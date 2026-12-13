@@ -9,6 +9,7 @@ import { OrderNextSteps } from '@/components/checkout/order-next-steps'
 import { resolveSocialLinks } from '@/lib/site-settings'
 import { isOrderStatus } from '@/lib/orders/transitions'
 import { toNextStepsOrder, type ThanksOrderDoc } from '@/lib/orders/thanks'
+import { PurchaseTracker } from '@/components/analytics/purchase-tracker'
 import {
   isReturnResult,
   verifyOrderSig,
@@ -21,7 +22,11 @@ interface PageProps {
   searchParams?: Promise<{ order?: string; sig?: string }>
 }
 
-type ReturnOrder = Omit<ThanksOrderDoc, 'status'> & { id: number; status: string }
+type ReturnOrder = Omit<ThanksOrderDoc, 'status'> & {
+  id: number
+  status: string
+  items?: Array<{ product?: unknown; name?: string; quantity?: number; unitPrice?: number }>
+}
 
 /**
  * Retorno desde Mercado Pago (success/failure/pending).
@@ -49,6 +54,12 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
   if (!order) notFound()
 
   const paid = order.status === 'paid'
+  const trackedItems = (order.items ?? []).map((i) => ({
+    productId: typeof i.product === 'object' && i.product !== null ? String((i.product as { id?: unknown }).id) : String(i.product ?? ''),
+    name: String(i.name ?? ''),
+    unitPrice: Number(i.unitPrice ?? 0),
+    quantity: Number(i.quantity ?? 1),
+  }))
   const pending = order.status === 'pending'
   const stored = await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
   const social = resolveSocialLinks(stored)
@@ -56,6 +67,9 @@ export default async function PagoRetornoPage({ params, searchParams }: PageProp
 
   return (
     <div className="flex-1 bg-background">
+      {paid ? (
+        <PurchaseTracker orderNumber={order.orderNumber} items={trackedItems} total={order.total} />
+      ) : null}
       <div className="container max-w-xl py-8 lg:py-12">
         <Card>
           <CardContent className="space-y-4 p-6 text-center sm:p-8">

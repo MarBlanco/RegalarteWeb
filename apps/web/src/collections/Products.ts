@@ -127,6 +127,8 @@ export const Products: CollectionConfig = {
           defaultValue: 0,
           label: 'Stock',
           admin: {
+            description:
+              'Baja solo cuando un pedido pasa a "Pagado". Un reembolso no repone unidades: sumalas a mano si vuelven a la venta.',
             width: '50%',
           },
         },
