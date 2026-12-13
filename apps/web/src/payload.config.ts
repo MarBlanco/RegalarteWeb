@@ -17,6 +17,7 @@ import { ProductImages } from '@/collections/ProductImages'
 import { Orders } from '@/collections/Orders'
 import { Coupons } from '@/collections/Coupons'
 import { Subscribers } from '@/collections/Subscribers'
+import { WithdrawalRequests } from '@/collections/WithdrawalRequests'
 import { CommerceSettings } from '@/globals/CommerceSettings'
 import { SiteSettings } from '@/globals/SiteSettings'
 import { AyudaContent } from '@/globals/AyudaContent'
@@ -42,7 +43,7 @@ export default buildConfig({
       beforeDashboard: ['@/components/admin/dashboard#AdminDashboard'],
     },
   },
-  collections: [Users, Media, Categories, ProductTags, Products, ProductAttributes, ProductImages, Orders, Coupons, Subscribers],
+  collections: [Users, Media, Categories, ProductTags, Products, ProductAttributes, ProductImages, Orders, Coupons, Subscribers, WithdrawalRequests],
   globals: [CommerceSettings, HomeContent, PdpContent, SiteSettings, AyudaContent],
   editor: lexicalEditor({}),
   secret: process.env.PAYLOAD_SECRET || '',

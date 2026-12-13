@@ -4,11 +4,13 @@ import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
+import { WhatsAppFloat } from '@/components/layout/whatsapp-float'
 import { Providers } from '@/providers'
 import { EditModeBar } from '@/components/edit-mode/edit-mode-bar'
 import { PostHog } from '@/components/analytics/posthog'
 import { Clarity } from '@/components/analytics/clarity'
 import { GoogleAnalytics } from '@/components/analytics/google-analytics'
+import { ConsentGate } from '@/components/analytics/consent-gate'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -58,14 +60,17 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <body className={`${inter.className} min-h-screen flex flex-col`}>
-        <PostHog />
-        <Clarity />
-        <GoogleAnalytics />
+        <ConsentGate>
+          <PostHog />
+          <Clarity />
+          <GoogleAnalytics />
+        </ConsentGate>
         <Providers>
           <EditModeBar />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <WhatsAppFloat />
         </Providers>
       </body>
     </html>

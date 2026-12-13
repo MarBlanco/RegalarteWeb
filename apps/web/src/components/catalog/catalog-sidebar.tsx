@@ -36,7 +36,7 @@ function SidebarSection({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-3 w-3 text-[#9A8A7A] transition-transform duration-200 group-open:rotate-180"
+          className="h-3 w-3 text-[#7A6A5D] transition-transform duration-200 group-open:rotate-180"
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -74,7 +74,7 @@ function CheckRow({
           />
         ) : null}
         <span className="min-w-0 flex-1 truncate">{option.name}</span>
-        <span className="shrink-0 tabular-nums text-[#9A8A7A]">({option.count})</span>
+        <span className="shrink-0 tabular-nums text-[#7A6A5D]">({option.count})</span>
       </label>
       <FilterTagRowControls
         tag={{ id: option.id, name: option.name, color: option.color }}

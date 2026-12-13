@@ -144,7 +144,7 @@ function OrderCard({ order }: Readonly<{ order: HistoryOrder }>) {
               className="h-28 w-28 rounded-lg border border-[#EBDFD1] object-cover sm:h-36 sm:w-36"
             />
           ) : (
-            <span className="flex h-28 w-28 items-center justify-center rounded-lg border border-dashed border-[#E5DDD1] text-[11px] text-[#9A8A7A] sm:h-36 sm:w-36">
+            <span className="flex h-28 w-28 items-center justify-center rounded-lg border border-dashed border-[#E5DDD1] text-[11px] text-[#7A6A5D] sm:h-36 sm:w-36">
               Sin imagen
             </span>
           )}
@@ -323,7 +323,7 @@ export function OrdersClient() {
     <div>
       <div className="flex flex-col gap-3 lg:flex-row">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#9A8A7A]">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#7A6A5D]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />

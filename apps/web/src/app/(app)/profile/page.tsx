@@ -456,9 +456,9 @@ export default function ProfilePage() {
                       value={user.email}
                       disabled
                       aria-describedby="email-locked"
-                      className={`${inputCls} bg-[#F5EFE7] pr-10 text-[#9A8A7A]`}
+                      className={`${inputCls} bg-[#F5EFE7] pr-10 text-[#7A6A5D]`}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#9A8A7A]" aria-hidden="true">
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#7A6A5D]" aria-hidden="true">
                       <LockIcon />
                     </span>
                   </div>

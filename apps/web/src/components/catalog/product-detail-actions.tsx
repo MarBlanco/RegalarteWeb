@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CartItemInput } from '@/lib/cart'
 import { useCartStore, useCartUIStore } from '@/lib/cart'
 import { useWishlistStore } from '@/lib/wishlist/store'
@@ -8,6 +8,7 @@ import { quantityCap } from '@/lib/cart/pricing'
 import { trackAddToCart } from '@/lib/analytics/ga'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { formatPrice } from '@/lib/format'
 
 export interface DetailProductInput {
   id: number | string
@@ -45,6 +46,16 @@ export function ProductDetailActions({
   )
   const [quantity, setQuantity] = useState(1)
   const [justAdded, setJustAdded] = useState(false)
+  const ctaRef = useRef<HTMLButtonElement>(null)
+  // En celular, si el botón principal sale de la pantalla se muestra una barra fija de compra.
+  const [ctaVisible, setCtaVisible] = useState(true)
+  useEffect(() => {
+    const el = ctaRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setCtaVisible(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const isOutOfStock =
     soldOut === true ||
@@ -131,6 +142,7 @@ export function ProductDetailActions({
 
       <div className="flex items-center gap-2">
         <Button
+          ref={ctaRef}
           type="button"
           onClick={handleAdd}
           disabled={!hydrated || isOutOfStock}
@@ -173,6 +185,28 @@ export function ProductDetailActions({
           </svg>
         </button>
       </div>
+
+      {isOutOfStock || ctaVisible ? null : (
+        <div
+          data-testid="sticky-buy-bar"
+          className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-[#E5DDD1] bg-background/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:hidden"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs text-[#7A6A5D]">{product.title}</p>
+            <p className="text-sm font-semibold tabular-nums text-[#38271D]">
+              {formatPrice(product.price)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={handleAdd}
+            disabled={!hydrated}
+            className="h-11 shrink-0 rounded-md bg-[#B85C33] px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#9E4E2B]"
+          >
+            {justAdded ? 'Agregado ✓' : 'Agregar al carrito'}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

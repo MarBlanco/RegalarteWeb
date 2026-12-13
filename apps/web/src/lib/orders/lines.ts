@@ -15,6 +15,7 @@
 
 import { quantityCap, resolveUnitPrice } from '@/lib/cart/pricing'
 import type { CartProductSnapshot, CartMode } from '@/lib/cart/types'
+import type { PackageSpec } from '@/lib/shipping/package'
 import type {
   CreateOrderInput,
   OrderItemLine,
@@ -37,6 +38,8 @@ export interface ProductPricingSource {
   active?: boolean | null
   soldOut?: boolean | null
   stock?: number | null
+  /** Paquete de envío (peso y medidas), si el producto lo tiene cargado. */
+  shippingPackage?: PackageSpec | null
 }
 
 /** Error tipado para productos no disponibles. El route handler lo traduce a HTTP. */
@@ -137,6 +140,7 @@ export function buildLinesFromProducts(
 export function buildTotals(
   lines: ReadonlyArray<OrderItemLine>,
   discount = 0,
+  shipping = 0,
 ): OrderTotals {
   const subtotal = roundMoney(
     lines.reduce((acc, line) => acc + line.lineTotal, 0),
@@ -145,10 +149,11 @@ export function buildTotals(
     subtotal,
     Math.max(0, Number.isFinite(discount) ? discount : 0),
   )
+  const safeShipping = Number.isFinite(shipping) ? Math.max(0, shipping) : 0
   return {
     subtotal,
-    shipping: 0,
+    shipping: roundMoney(safeShipping),
     discount: roundMoney(safeDiscount),
-    total: roundMoney(subtotal - safeDiscount),
+    total: roundMoney(subtotal - safeDiscount + safeShipping),
   }
 }

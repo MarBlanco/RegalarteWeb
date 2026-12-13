@@ -44,7 +44,7 @@ export function ImageGallery({ images, fallbackAlt }: ImageGalleryProps) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square w-full items-center justify-center rounded-lg border border-[#EBDFD1] bg-[#F4EDE4] text-sm text-[#9A8A7A]">
+      <div className="flex aspect-square w-full items-center justify-center rounded-lg border border-[#EBDFD1] bg-[#F4EDE4] text-sm text-[#7A6A5D]">
         Sin imagen disponible
       </div>
     )
@@ -86,7 +86,7 @@ export function ImageGallery({ images, fallbackAlt }: ImageGalleryProps) {
                       className="object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center bg-[#F4EDE4] text-[10px] text-[#9A8A7A]">
+                    <span className="flex h-full w-full items-center justify-center bg-[#F4EDE4] text-[10px] text-[#7A6A5D]">
                       Imagen
                     </span>
                   )}
@@ -107,7 +107,7 @@ export function ImageGallery({ images, fallbackAlt }: ImageGalleryProps) {
               className="object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-sm text-[#9A8A7A]">
+            <div className="flex h-full w-full items-center justify-center text-sm text-[#7A6A5D]">
               {activeImage.alt ?? fallbackAlt}
             </div>
           )}

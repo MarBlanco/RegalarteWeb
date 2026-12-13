@@ -19,7 +19,7 @@ export function CategoryHero({ title, description, imageUrl }: CategoryHeroProps
         {/* Contenido izquierdo (~50%). Eje izquierdo alineado al sistema
             del sitio: container max-w-[1400px] con gutters px-4 / sm:px-6. */}
         <div className="flex w-full flex-col justify-center px-4 py-8 sm:px-6 md:w-1/2 md:py-0 lg:pl-[max(1.5rem,calc((100vw-1400px)/2+1.5rem))] lg:pr-10">
-          <nav aria-label="Breadcrumb" className="text-xs text-[#9A8A7A]">
+          <nav aria-label="Breadcrumb" className="text-xs text-[#7A6A5D]">
             <Link
               href="/"
               className="transition-colors hover:text-[#C45A37]"

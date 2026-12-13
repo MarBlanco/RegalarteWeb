@@ -44,7 +44,7 @@ export function ProductNotesCard({ attributes }: { attributes: NoteAttribute[] }
         <dl className="mt-4 space-y-4">
           {notes.map((note) => (
             <div key={note.label}>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9A8A7A]">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A6A5D]">
                 {note.label}
               </dt>
               <dd className="mt-1 text-[13px] leading-relaxed text-[#5C4A3D]">{note.value}</dd>

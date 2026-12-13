@@ -34,6 +34,8 @@ import { CheckoutLineList } from './checkout-line-list'
 import { CheckoutSummary } from './checkout-summary'
 import { DeliverySection } from './delivery-section'
 import { PaymentMethodSection } from './payment-method-section'
+import { GiftSection, TermsAcceptance } from './gift-and-terms'
+import { applyGift } from '@/lib/checkout/gift'
 
 const isBlank = (value: string) => value.trim() === ''
 
@@ -50,6 +52,9 @@ export function CheckoutForm() {
   const [status, setStatus] = useState<CheckoutSubmitStatus>('idle')
   const [result, setResult] = useState<SubmitResult | null>(null)
   const [flow, setFlow] = useState<CheckoutFlowDecision | null>(null)
+  const [gift, setGift] = useState({ isGift: false, message: '' })
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [termsMissing, setTermsMissing] = useState(false)
   const isLocked = status === 'submitting' || status === 'success'
   const fieldErrors =
     status === 'error' && result?.status === 'error' ? result.fieldErrors : undefined
@@ -87,7 +92,15 @@ export function CheckoutForm() {
     e.preventDefault()
     if (isLocked) return
 
-    const toSend = applyDelivery(values, delivery)
+    if (!termsAccepted) {
+      setTermsMissing(true)
+      setStatus('error')
+      setResult({ status: 'error', message: 'Aceptá los Términos y condiciones para continuar.' })
+      return
+    }
+    setTermsMissing(false)
+
+    const toSend = applyGift(applyDelivery(values, delivery), gift)
     const clientErrors = validateCheckoutForm(toSend)
     if (Object.keys(clientErrors).length > 0) {
       setStatus('error')
@@ -271,7 +284,24 @@ export function CheckoutForm() {
             </CardContent>
           </Card>
 
+          <GiftSection
+            isGift={gift.isGift}
+            message={gift.message}
+            onChange={setGift}
+            disabled={isLocked}
+          />
+
           <PaymentMethodSection />
+
+          <TermsAcceptance
+            accepted={termsAccepted}
+            onChange={(value) => {
+              setTermsAccepted(value)
+              if (value) setTermsMissing(false)
+            }}
+            disabled={isLocked}
+            invalid={termsMissing}
+          />
         </div>
 
         <aside

@@ -98,7 +98,7 @@ export function NewsletterForm() {
           {message}
         </p>
       )}
-      <p className="mt-3 text-xs text-[#9A8A7A]">
+      <p className="mt-3 text-xs text-[#7A6A5D]">
         Al suscribirte aceptás recibir novedades. Podés darte de baja cuando quieras. Más en nuestra{' '}
         <Link href="/privacidad" className="underline">
           política de privacidad

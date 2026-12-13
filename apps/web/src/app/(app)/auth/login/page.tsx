@@ -167,7 +167,7 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#9A8A7A]">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#7A6A5D]">
                     <MailIcon />
                   </span>
                   <Input
@@ -186,7 +186,7 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <Label htmlFor="password">Contraseña</Label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#9A8A7A]">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#7A6A5D]">
                     <LockIcon />
                   </span>
                   <Input
@@ -204,7 +204,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-2 flex w-8 items-center justify-center rounded-md text-[#9A8A7A] transition-colors hover:text-[#38271D]"
+                    className="absolute inset-y-0 right-2 flex w-8 items-center justify-center rounded-md text-[#7A6A5D] transition-colors hover:text-[#38271D]"
                   >
                     {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                   </button>

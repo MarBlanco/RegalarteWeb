@@ -53,7 +53,7 @@ function FilterSection({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-3 w-3 text-[#9A8A7A] transition-transform duration-200 group-open:rotate-180"
+          className="h-3 w-3 text-[#7A6A5D] transition-transform duration-200 group-open:rotate-180"
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>

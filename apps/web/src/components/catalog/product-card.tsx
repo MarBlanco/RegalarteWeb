@@ -83,7 +83,7 @@ export function ProductCard({ product, badge, fallbackImage, fallbackSubtitle }:
               className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-xs text-[#9A8A7A]">
+            <span className="flex h-full w-full items-center justify-center text-xs text-[#7A6A5D]">
               Sin imagen
             </span>
           )}
@@ -133,13 +133,13 @@ export function ProductCard({ product, badge, fallbackImage, fallbackSubtitle }:
             {product.title}
           </h3>
         </Link>
-        <p className="line-clamp-1 min-h-4 text-xs text-[#9A8A7A]">{subtitle}</p>
+        <p className="line-clamp-1 min-h-4 text-xs text-[#7A6A5D]">{subtitle}</p>
         <div className="mt-1 flex min-h-7 items-baseline gap-1.5">
           <span className="text-[15px] font-bold text-[#38271D]">
             {formatPrice(product.price)}
           </span>
           {product.compareAtPrice && product.compareAtPrice > product.price ? (
-            <span className="text-xs text-[#9A8A7A] line-through">
+            <span className="text-xs text-[#7A6A5D] line-through">
               {formatPrice(product.compareAtPrice)}
             </span>
           ) : null}
