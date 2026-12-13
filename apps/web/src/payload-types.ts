@@ -360,6 +360,15 @@ export interface Product {
    */
   soldOut?: boolean | null;
   tags?: (number | ProductTag)[] | null;
+  /**
+   * Peso y medidas del producto ya embalado. Se usa para calcular el envío según el paquete (hoy el costo es 0 y el checkout muestra "A coordinar").
+   */
+  shippingPackage?: {
+    weightGrams?: number | null;
+    lengthCm?: number | null;
+    widthCm?: number | null;
+    heightCm?: number | null;
+  };
   attributes?: (number | ProductAttribute)[] | null;
   images?: (number | ProductImage)[] | null;
   seoTitle?: string | null;
@@ -813,6 +822,14 @@ export interface ProductsSelect<T extends boolean = true> {
   category?: T;
   soldOut?: T;
   tags?: T;
+  shippingPackage?:
+    | T
+    | {
+        weightGrams?: T;
+        lengthCm?: T;
+        widthCm?: T;
+        heightCm?: T;
+      };
   attributes?: T;
   images?: T;
   seoTitle?: T;

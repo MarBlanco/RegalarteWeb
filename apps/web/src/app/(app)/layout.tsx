@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
+import { WhatsAppFloat } from '@/components/layout/whatsapp-float'
 import { Providers } from '@/providers'
 import { EditModeBar } from '@/components/edit-mode/edit-mode-bar'
 import { PostHog } from '@/components/analytics/posthog'
@@ -66,6 +67,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <WhatsAppFloat />
         </Providers>
       </body>
     </html>

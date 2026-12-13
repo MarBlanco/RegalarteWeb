@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { HomeBody } from '@/components/home/home-body'
 import { HeroSlider } from '@/components/home/hero-slider'
+import { Testimonials } from '@/components/home/testimonials'
 import { getHomeContent } from '@/lib/home-content'
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default async function HomePage() {
     <>
       <HeroSlider slides={content.heroSlides} />
       <HomeBody content={content} />
+      <Testimonials />
     </>
   )
 }

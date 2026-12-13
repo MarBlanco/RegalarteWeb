@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { legalSectionId } from '@/lib/legal-links'
 
 export type LegalSection = { title: string; paragraphs: string[] }
 
@@ -31,7 +32,7 @@ export function LegalPage({
           <p className="mt-2 text-xs text-[#9A8A7A]">Última actualización: {updated}</p>
           <p className="mt-6 text-sm leading-relaxed text-[#5C4A3D]">{intro}</p>
           {sections.map((section, i) => (
-            <section key={section.title} className="mt-8">
+            <section key={section.title} id={legalSectionId(section.title)} className="mt-8 scroll-mt-28">
               <h2 className="text-lg font-semibold text-[#38271D]">
                 {i + 1}. {section.title}
               </h2>

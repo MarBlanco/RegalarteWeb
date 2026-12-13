@@ -10,6 +10,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useCouponStore } from '@/lib/checkout/coupon-store'
 import { couponDiscount } from '@/lib/orders/coupons'
 import type { ShippingQuote } from '@/lib/checkout'
+import { PaymentTrust } from '@/components/layout/payment-trust'
 
 function TicketIcon() {
   return (
@@ -201,6 +202,7 @@ export function CheckoutSummary({
             : 'Te llevamos a Mercado Pago para completar el pago de forma segura.'}{' '}
           Precios en pesos argentinos.
         </p>
+        <PaymentTrust />
       </CardContent>
     </Card>
   )

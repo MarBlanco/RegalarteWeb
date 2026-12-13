@@ -201,6 +201,21 @@ export const Products: CollectionConfig = {
       label: 'Tags',
     },
     {
+      name: 'shippingPackage',
+      type: 'group',
+      label: 'Paquete de envío',
+      admin: {
+        description:
+          'Peso y medidas del producto ya embalado. Se usa para calcular el envío según el paquete (hoy el costo es 0 y el checkout muestra "A coordinar").',
+      },
+      fields: [
+        { name: 'weightGrams', type: 'number', min: 0, label: 'Peso (gramos)' },
+        { name: 'lengthCm', type: 'number', min: 0, label: 'Largo (cm)' },
+        { name: 'widthCm', type: 'number', min: 0, label: 'Ancho (cm)' },
+        { name: 'heightCm', type: 'number', min: 0, label: 'Alto (cm)' },
+      ],
+    },
+    {
       name: 'attributes',
       type: 'relationship',
       relationTo: 'product-attributes',

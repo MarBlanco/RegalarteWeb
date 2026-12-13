@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import { ProductDetailActions } from './product-detail-actions'
 import { useCartStore } from '@/lib/cart'
 
@@ -29,5 +29,44 @@ describe('PDP — compra por estado', () => {
   it('sin stock: también bloqueado', () => {
     render(<ProductDetailActions product={product} stock={0} />)
     expect(screen.getByRole('button', { name: 'Agotado' })).toBeDisabled()
+  })
+})
+
+describe('PDP — barra fija de compra en celular', () => {
+  let callback: IntersectionObserverCallback | null = null
+
+  beforeEach(() => {
+    callback = null
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          callback = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const setCtaVisible = (isIntersecting: boolean) =>
+    act(() => callback?.([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver))
+
+  it('aparece cuando el botón principal sale de la pantalla y agrega al carrito', () => {
+    render(<ProductDetailActions product={product} stock={5} />)
+    expect(screen.queryByTestId('sticky-buy-bar')).toBeNull()
+    setCtaVisible(false)
+    const bar = screen.getByTestId('sticky-buy-bar')
+    fireEvent.click(bar.querySelector('button') as HTMLButtonElement)
+    expect(useCartStore.getState().items.map((i) => i.slug)).toEqual(['vela-9'])
+    setCtaVisible(true)
+    expect(screen.queryByTestId('sticky-buy-bar')).toBeNull()
+  })
+
+  it('no aparece si el producto está agotado', () => {
+    render(<ProductDetailActions product={product} soldOut />)
+    setCtaVisible(false)
+    expect(screen.queryByTestId('sticky-buy-bar')).toBeNull()
   })
 })

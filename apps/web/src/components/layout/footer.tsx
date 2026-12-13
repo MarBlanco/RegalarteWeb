@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { NewsletterForm } from '@/components/layout/newsletter-form'
+import { RETURNS_POLICY_HREF } from '@/lib/legal-links'
 import { useAyudaSections, useSocialLinks } from '@/lib/site-content-client'
 
 // Link a /ayuda#sección. Si ya estamos en /ayuda, evita la navegación
@@ -240,6 +241,10 @@ export function Footer() {
                 ·{' '}
                 <Link href="/privacidad" className="underline-offset-2 hover:underline">
                   Privacidad
+                </Link>{' '}
+                ·{' '}
+                <Link href={RETURNS_POLICY_HREF} className="underline-offset-2 hover:underline">
+                  Cambios y devoluciones
                 </Link>
               </p>
               <p className="text-xs text-[#9A8A7A] text-center sm:text-right">

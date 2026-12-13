@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { ImageGallery } from '@/components/catalog/image-gallery'
 import { ProductDetailActions } from '@/components/catalog/product-detail-actions'
 import { ProductNotesCard } from '@/components/catalog/product-notes-card'
+import { PaymentTrust } from '@/components/layout/payment-trust'
 import { ProductTabs } from '@/components/catalog/product-tabs'
 import { RelatedSlider } from '@/components/catalog/related-slider'
 import { BenefitsBlock } from '@/components/catalog/benefits-block'
@@ -421,6 +422,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                   Agotado por el momento.
                 </p>
               ) : null}
+              <PaymentTrust className="mt-4" />
             </div>
           </div>
 

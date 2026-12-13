@@ -17,6 +17,8 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { PICKUP_NOTE_PREFIX } from '@/lib/checkout/delivery'
+import { quoteShippingCost, summarizePackage } from '@/lib/shipping/package'
 import { randomBytes } from 'crypto'
 import { signOrderId } from '@/lib/mercadopago/return-urls'
 
@@ -79,7 +81,18 @@ export async function createOrder(
   const lines = buildLinesFromProducts(input, productsById)
   const subtotal = buildTotals(lines).subtotal
   const discount = coupon ? couponDiscount(subtotal, coupon) : 0
-  const totals = buildTotals(lines, discount)
+  // Envío según el paquete (0 hasta definir tarifas); el retiro en local no paga envío.
+  const shipping = input.notes?.message?.startsWith(PICKUP_NOTE_PREFIX)
+    ? 0
+    : quoteShippingCost(
+        summarizePackage(
+          lines.map((line) => ({
+            quantity: line.quantity,
+            shippingPackage: productsById.get(parseProductId(line.productId))?.shippingPackage,
+          })),
+        ),
+      )
+  const totals = buildTotals(lines, discount, shipping)
 
   const payload = await getPayload({ config })
 
