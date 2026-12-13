@@ -34,10 +34,9 @@ Status checks obligatorios (deben aparecer en verde antes de permitir merge):
 |-------|-------------|--------|
 | **Continuous Integration** | Build, Lint, Typecheck | GitHub Actions (workflow `CI`) |
 | **Analyze (CodeQL)** | Análisis de seguridad SAST | GitHub CodeQL |
-| **SonarCloud** | Quality Gate (calidad, bugs, vulnerabilidades) | SonarCloud (cuando exista) |
 | **CodeRabbit** | Revisión automática de código | CodeRabbit (cuando exista) |
 
-> **Nota:** Solo `Continuous Integration` y `Analyze (CodeQL)` están activos hoy. `SonarCloud` y `CodeRabbit` se agregarán cuando se implementen (TICKET-033, TICKET-034).
+> **Nota:** Solo `Continuous Integration` y `Analyze (CodeQL)` están activos hoy. `CodeRabbit` se agregará cuando se implemente (TICKET-033). SonarCloud se eliminó del proyecto.
 
 ### Requerir rama actualizada
 
@@ -93,7 +92,6 @@ Lista rápida para verificar que la configuración quedó correctamente aplicada
 - [ ] **Require status checks to pass before merging** ✅
   - [ ] Continuous Integration ✅
   - [ ] Analyze (CodeQL) ✅
-  - [ ] SonarCloud ✅ (cuando exista)
   - [ ] CodeRabbit ✅ (cuando exista)
 - [ ] **Require branches to be up to date before merging** ✅
 - [ ] **Require conversation resolution before merging** ✅

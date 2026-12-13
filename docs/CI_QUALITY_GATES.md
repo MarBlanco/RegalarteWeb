@@ -18,16 +18,9 @@ These are committed but renamed to `.disabled` so they **don't run** until the r
 
 | Job | Parked as | What enables it |
 |-----|-----------|-----------------|
-| **SonarCloud** | `.github/workflows/sonarcloud.yml.disabled` | Repo owner adds the `SONAR_TOKEN` GitHub secret, then renames the file to `sonarcloud.yml` |
 | **CodeRabbit** | `.coderabbit.yaml.disabled` | Repo owner installs the CodeRabbit GitHub App from the Marketplace, then renames the file to `.coderabbit.yaml` |
 
 ### When the repo owner is ready
-
-**SonarCloud** (code smells, bugs, security hotspots, quality gate):
-1. Rename: `git mv .github/workflows/sonarcloud.yml.disabled .github/workflows/sonarcloud.yml`
-2. Sign in at [sonarcloud.io](https://sonarcloud.io) with GitHub, add `MarBlanco/RegalarteWeb`.
-3. In repo Settings > Secrets and variables > Actions, add **`SONAR_TOKEN`** (from SonarCloud > My Account > Security).
-4. Confirm `sonar.organization` / `sonar.projectKey` in `sonar-project.properties`.
 
 **CodeRabbit** (AI PR review — summary + inline comments):
 1. Rename: `git mv .coderabbit.yaml.disabled .coderabbit.yaml`
@@ -38,3 +31,5 @@ These are committed but renamed to `.disabled` so they **don't run** until the r
 - Build is wired with dummy env vars (`PAYLOAD_SECRET`, `DATABASE_URI`) so `next build` succeeds in CI without a real database.
 - The `build` step has `continue-on-error: true` until a pre-existing prerender bug is fixed: `/auth/reset-password` and `/auth/verify` call `useSearchParams()` without a `<Suspense>` boundary (Next.js 15 requirement). Tracked separately; remove the flag once fixed to make build a strict gate.
 - Workflows use `concurrency` to cancel in-flight runs when a new commit is pushed to a PR — saves Actions minutes.
+
+> SonarCloud se eliminó del proyecto (decisión del dueño, 2026-12-13).
